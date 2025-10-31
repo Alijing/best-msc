@@ -8,7 +8,10 @@ import com.jing.common.core.util.StringUtils;
 import com.jing.msc.cobweb.entity.video.VideoTaste;
 import com.jing.msc.cobweb.mapper.video.VideoTasteMapper;
 import com.jing.msc.cobweb.service.video.VideoTasteService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.util.Assert;
 
 import java.util.Objects;
 
@@ -22,6 +25,8 @@ import java.util.Objects;
  */
 @Service(value = "videoTasteService")
 public class VideoTasteServiceImpl extends ServiceImpl<VideoTasteMapper, VideoTaste> implements VideoTasteService {
+
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     @Override
     public IPage<VideoTaste> tastes(String keyword, Integer status, Integer current, Integer size) {
@@ -52,6 +57,14 @@ public class VideoTasteServiceImpl extends ServiceImpl<VideoTasteMapper, VideoTa
         }
         query.eq("number", number);
         return count(query) == 0;
+    }
+
+    @Override
+    public void preview(Long id) {
+        Assert.notNull(id, "ID不能为空");
+        VideoTaste video = getById(id);
+        Assert.notNull(video, "视频不存在");
+
     }
 
 }

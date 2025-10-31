@@ -3,7 +3,6 @@ package com.jing.msc.cobweb.entity.sys;
 import com.baomidou.mybatisplus.annotation.*;
 import com.jing.common.core.base.BaseModel;
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -20,7 +19,7 @@ import java.time.LocalDateTime;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TableName("sys_department")
-@Tag(name = "单位组织", description = "单位组织表实体类")
+@Schema(name = "单位组织", description = "单位组织表实体类")
 public class Department extends BaseModel {
 
     private static final long serialVersionUID = 5917832367289484375L;
@@ -63,7 +62,7 @@ public class Department extends BaseModel {
 
     @Schema(description = "数据逻辑标识（0：正常，1：已删除）默认：0")
     @TableLogic
-    private Integer logicFlag;
+    private Integer logicDel;
 
     @Schema(description = "乐观锁")
     @TableField("`version`")
@@ -82,7 +81,7 @@ public class Department extends BaseModel {
                 ", createTime=" + createTime +
                 ", reviserId=" + reviserId +
                 ", revisionTime=" + revisionTime +
-                ", logicFlag=" + logicFlag +
+                ", logicDel=" + logicDel +
                 "}";
     }
 }

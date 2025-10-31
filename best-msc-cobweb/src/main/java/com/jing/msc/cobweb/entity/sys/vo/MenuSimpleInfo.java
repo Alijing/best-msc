@@ -1,7 +1,6 @@
 package com.jing.msc.cobweb.entity.sys.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -13,7 +12,7 @@ import java.util.List;
  */
 @Data
 @NoArgsConstructor
-@Tag(name = "系统菜单", description = "菜单简要信息")
+@Schema(name = "系统菜单", description = "菜单简要信息")
 public class MenuSimpleInfo {
 
     @Schema(description = "主键")

@@ -45,7 +45,7 @@
                MN.name AS title
         FROM sys_menu M
                  LEFT JOIN sys_menu_name MN ON M.id = MN.menu_id
-        WHERE M.logic_flag = 0
+        WHERE M.logic_del = 0
           AND MN.lang = #{lang}
         GROUP BY M.id, M.sort
         ORDER BY M.sort
@@ -65,7 +65,7 @@
         SELECT M.id, M.parent_id, MN.name AS name
         FROM sys_menu M
                  LEFT JOIN sys_menu_name MN ON M.id = MN.menu_id
-        WHERE M.logic_flag = 0
+        WHERE M.logic_del = 0
           AND M.status = 0
           AND MN.lang = #{lang}
         ORDER BY M.sort
@@ -127,7 +127,7 @@
         SELECT M.id
         FROM sys_menu M
         LEFT JOIN sys_menu_name MN ON M.id = MN.menu_id
-        WHERE M.logic_flag = 0 AND M.status = 0 AND MN.lang = #{lang}
+        WHERE M.logic_del = 0 AND M.status = 0 AND MN.lang = #{lang}
         <if test="qw.name != null and qw.name != ''">
             AND MN.name LIKE CONCAT('%', #{qw.name}, '%')
         </if>

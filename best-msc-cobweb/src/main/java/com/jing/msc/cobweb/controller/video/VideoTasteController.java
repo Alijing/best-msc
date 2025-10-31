@@ -46,7 +46,7 @@ public class VideoTasteController {
                                              @RequestParam(value = "status", required = false) Integer status,
                                              @RequestParam(value = "pageIndex") Integer current,
                                              @RequestParam(value = "pageSize") Integer size) {
-        IPage<VideoTaste> iPage = tasteService.tastes(keyword,status, current, size);
+        IPage<VideoTaste> iPage = tasteService.tastes(keyword, status, current, size);
         return BasePageResp.ok(iPage.getRecords(), iPage.getTotal(), iPage.getCurrent(), iPage.getSize());
     }
 
@@ -86,11 +86,20 @@ public class VideoTasteController {
 
     @WebLog(description = "校验 Taste 车牌号 是否唯一")
     @Operation(summary = "校验 Taste 车牌号 是否唯一")
-    @ApiOperationSupport(author = "Jing", order = 5)
+    @ApiOperationSupport(author = "Jing", order = 6)
     @GetMapping("/number/valid")
     public BaseResp<Boolean> numberValid(@RequestParam(value = "id", required = false) Long id, @RequestParam(value = "value") String number) {
         boolean unique = tasteService.numberValid(id, number);
         return unique ? BaseResp.ok(true) : BaseResp.ok(false, "车牌号【" + number + "】已存在");
+    }
+
+    @WebLog(description = "获取视频缩略图")
+    @Operation(summary = "获取视频缩略图")
+    @ApiOperationSupport(author = "Jing", order = 7)
+    @GetMapping("/preview/{id}")
+    public BaseResp<Boolean> preview(@PathVariable(value = "id") Long id) {
+        tasteService.preview(id);
+        return BaseResp.ok(true);
     }
 
 }

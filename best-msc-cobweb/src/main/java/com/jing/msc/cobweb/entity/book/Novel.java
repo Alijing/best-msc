@@ -2,7 +2,6 @@ package com.jing.msc.cobweb.entity.book;
 
 import com.baomidou.mybatisplus.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -21,7 +20,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @TableName("novel_info")
-@Tag(name = "小说信息表", description = "小说信息表")
+@Schema(name = "小说信息表", description = "小说信息表")
 public class Novel implements Serializable {
 
     private static final long serialVersionUID = 8964955463358958822L;
@@ -54,7 +53,7 @@ public class Novel implements Serializable {
 
     @Schema(description = "数据逻辑标识（0：正常，1：已删除）默认：0")
     @TableLogic
-    private Integer logicFlag;
+    private Integer logicDel;
 
     public Novel(String name, String path) {
         this.name = name;

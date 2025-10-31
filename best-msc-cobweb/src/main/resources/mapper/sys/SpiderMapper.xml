@@ -9,7 +9,7 @@
         FROM SYS_SPIDER S
         LEFT JOIN SYS_SPIDER_DEPARTMENT_REF D ON S.id = D.spider_id
         LEFT JOIN SYS_SPIDER_ROLE_REF R2 ON S.id = R2.spider_id
-        WHERE S.logic_flag = 0 AND S.id <![CDATA[ <> ]]> -1
+        WHERE S.logic_del = 0 AND S.id <![CDATA[ <> ]]> -1
         <if test="query.departmentId != null">
             AND D.department_id = #{query.departmentId}
         </if>

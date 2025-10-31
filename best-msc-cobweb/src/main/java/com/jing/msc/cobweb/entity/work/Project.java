@@ -13,7 +13,7 @@ import java.util.List;
  * @since : 2024/7/18 16:01
  */
 @Data
-@Tag(name = "工作相关", description = "禅道项目")
+@Schema(name = "工作相关", description = "禅道项目")
 public class Project implements Serializable {
 
     private static final long serialVersionUID = -2830023723143854196L;

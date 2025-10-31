@@ -3,7 +3,6 @@ package com.jing.msc.cobweb.entity.sys;
 import com.baomidou.mybatisplus.annotation.*;
 import com.jing.msc.cobweb.enums.sys.RoleStatusEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Data;
 
 import javax.validation.constraints.NotEmpty;
@@ -20,7 +19,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("sys_role")
-@Tag(name = "系统角色", description = "系统角色信息表")
+@Schema(name = "系统角色", description = "系统角色信息表")
 public class Role implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -66,7 +65,7 @@ public class Role implements Serializable {
 
     @Schema(description = "数据逻辑标识（0：正常，1：已删除）默认：0")
     @TableLogic
-    private Integer logicFlag;
+    private Integer logicDel;
 
     @Schema(description = "乐观锁")
     @TableField("version")

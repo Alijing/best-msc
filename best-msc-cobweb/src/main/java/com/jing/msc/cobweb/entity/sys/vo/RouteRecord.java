@@ -13,7 +13,7 @@ import java.util.List;
  * @since : 2024/7/5 13:56
  */
 @Data
-@Tag(name = "系统菜单", description = "前端路由实体")
+@Schema(name = "系统菜单", description = "前端路由实体")
 public class RouteRecord implements Serializable {
 
     private static final long serialVersionUID = -1858496324294208089L;

@@ -18,7 +18,7 @@ import java.io.Serializable;
 
 @Data
 @TableName("sys_role_menu_permission")
-@Tag(name = "角色与菜单权限", description = "角色与菜单权限表")
+@Schema(name = "角色与菜单权限", description = "角色与菜单权限表")
 public class RoleMenuPermission implements Serializable {
 
     private static final long serialVersionUID = 745758764023381877L;

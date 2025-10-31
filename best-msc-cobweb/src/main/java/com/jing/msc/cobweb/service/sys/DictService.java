@@ -18,12 +18,35 @@ public interface DictService extends IService<Dict> {
 
 
     /**
+     * 创建或更新字典
+     *
+     * @param dict 字典数据
+     * @return long 字典Id
+     */
+    long createOrUpdate(Dict dict);
+
+    /**
+     * 逻辑删除字典
+     *
+     * @param ids 字典Id列表
+     */
+    void logicDelete(List<Long> ids);
+
+    /**
      * 通过字典编码获取字典项列表
      *
      * @param dictCode 字典编码
      * @return {@link List }<{@link DictItem }>
      */
     List<DictItem> getDictItemList(String dictCode);
+
+    /**
+     * 通过字典Id获取字典项列表
+     *
+     * @param dictId 字典Id
+     * @return {@link List }<{@link DictItem }>
+     */
+    List<DictItem> getDictItemList(long dictId);
 
 
 }

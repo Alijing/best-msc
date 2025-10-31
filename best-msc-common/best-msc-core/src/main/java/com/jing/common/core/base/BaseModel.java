@@ -43,8 +43,8 @@ public class BaseModel implements Serializable {
      * 逻辑删除字段
      */
     @TableLogic
-    @TableField(value = "logic_flag", fill = FieldFill.INSERT)
-    protected Integer logicFlag;
+    @TableField(value = "logic_del", fill = FieldFill.INSERT)
+    protected Integer logicDel;
     /**
      * 乐观锁
      */
@@ -91,12 +91,12 @@ public class BaseModel implements Serializable {
         this.revisionTime = revisionTime;
     }
 
-    public Integer getLogicFlag() {
-        return logicFlag;
+    public Integer getLogicDel() {
+        return logicDel;
     }
 
-    public void setLogicFlag(Integer logicFlag) {
-        this.logicFlag = logicFlag;
+    public void setLogicDel(Integer logicDel) {
+        this.logicDel = logicDel;
     }
 
     public Integer getVersion() {

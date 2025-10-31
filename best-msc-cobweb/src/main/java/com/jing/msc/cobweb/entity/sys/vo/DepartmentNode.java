@@ -2,7 +2,6 @@ package com.jing.msc.cobweb.entity.sys.vo;
 
 import com.alibaba.fastjson.annotation.JSONField;
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -16,7 +15,7 @@ import java.util.List;
  * @description :
  */
 @Data
-@Tag(name = "单位组织", description = "单位组织节点实体类")
+@Schema(name = "单位组织", description = "单位组织节点实体类")
 public class DepartmentNode {
 
     @Schema(name = "自增主键")

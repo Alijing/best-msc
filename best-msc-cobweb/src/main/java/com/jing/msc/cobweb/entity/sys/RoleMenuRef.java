@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -19,7 +18,7 @@ import java.io.Serializable;
  */
 @Data
 @TableName("sys_role_menu_ref")
-@Tag(name = "系统角色", description = "系统角色与权限的关联表")
+@Schema(name = "系统角色", description = "系统角色与权限的关联表")
 public class RoleMenuRef implements Serializable {
 
     private static final long serialVersionUID = 1L;

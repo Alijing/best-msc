@@ -2,7 +2,6 @@ package com.jing.msc.cobweb.entity.sys;
 
 import com.baomidou.mybatisplus.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -18,7 +17,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("sys_menu")
-@Tag(name = "系统菜单", description = "系统菜单信息表")
+@Schema(name = "系统菜单", description = "系统菜单信息表")
 public class Menu implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -121,7 +120,7 @@ public class Menu implements Serializable {
 
     @Schema(description = "数据逻辑标识（0：正常，1：已删除）默认：0")
     @TableLogic()
-    private Integer logicFlag;
+    private Integer logicDel;
 
     @Schema(description = "乐观锁")
     @TableField("version")

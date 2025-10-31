@@ -28,7 +28,6 @@ public interface VideoTasteService extends IService<VideoTaste> {
      */
     IPage<VideoTaste> tastes(String keyword, Integer status, Integer current, Integer size);
 
-
     /**
      * 校验 Taste 车牌号 是否唯一
      *
@@ -37,5 +36,12 @@ public interface VideoTasteService extends IService<VideoTaste> {
      * @return boolean
      */
     boolean numberValid(Long id, String number);
+
+    /**
+     * 预览部分图片，的视频预览实现
+     *
+     * @param id id
+     */
+    void preview(Long id);
 
 }

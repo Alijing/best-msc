@@ -12,7 +12,7 @@ import java.time.LocalDate;
  * @since : 2024/7/16 14:10
  */
 @Data
-@Tag(name = "工作相关", description = "禅道个人任务")
+@Schema(name = "工作相关", description = "禅道个人任务")
 public class TaskInfo implements Serializable {
 
     private static final long serialVersionUID = 60825214037290969L;

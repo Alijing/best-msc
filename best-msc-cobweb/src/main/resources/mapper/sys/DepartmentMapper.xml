@@ -5,7 +5,7 @@
         SELECT id, parent_id, name, status, remarks, creator_id, create_time, reviser_id,
         revision_time, (SELECT name FROM sys_department WHERE id = D.parent_id) AS parentName
         FROM sys_department D
-        WHERE logic_flag = 0
+        WHERE logic_del = 0
         <if test=" query.parentId != null ">
             AND parent_id = #{query.parentId}
         </if>

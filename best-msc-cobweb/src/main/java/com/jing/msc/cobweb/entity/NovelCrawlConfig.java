@@ -5,7 +5,6 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.tags.Tag;
 
 import java.io.Serializable;
 
@@ -18,7 +17,7 @@ import java.io.Serializable;
  * @since 2023-03-31 09:41:11
  */
 @TableName("novel_crawl_config")
-@Tag(name = "小说模块", description = "小说爬虫配置信息表实体类")
+@Schema(name = "小说模块", description = "小说爬虫配置信息表实体类")
 public class NovelCrawlConfig implements Serializable {
 
     private static final long serialVersionUID = 1L;

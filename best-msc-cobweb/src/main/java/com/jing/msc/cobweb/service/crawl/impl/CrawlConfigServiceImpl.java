@@ -84,7 +84,10 @@ public class CrawlConfigServiceImpl extends ServiceImpl<CrawlConfigMapper, Crawl
         boolean save = novelService.save(copy);
         Assert.isTrue(save, "小说复制失败");
         List<CrawlConfig> configs = crawlConfigByNovelId(novelId);
-        configs.forEach(it -> it.setNovelId(copy.getId()));
+        configs.forEach(it -> {
+            it.setId(null);
+            it.setNovelId(copy.getId());
+        });
 
         saveBatchConfig(configs);
     }
@@ -99,9 +102,14 @@ public class CrawlConfigServiceImpl extends ServiceImpl<CrawlConfigMapper, Crawl
     public <T> T crawl(String api, CrawlSchema schema, Type resultClass) {
         Assert.notNull(schema, "爬取策略不能为空");
         Assert.notEmpty(pythonServerUrl, "Python服务地址不能为空");
-        BaseResp<T> resp = SouthInterfaceUtils.sendHttpPostWithJson(pythonServerUrl + api, null, schema, resultClass);
-        Assert.isTrue(resp.getCode() == 200, "爬取失败");
-        return resp.getData();
+        try {
+            BaseResp<T> resp = SouthInterfaceUtils.sendHttpPostWithJson(pythonServerUrl + api, null, schema, resultClass);
+            Assert.isTrue(resp.getCode() == 200, "爬取失败");
+            return resp.getData();
+        } catch (Exception e) {
+            logger.error("爬取失败", e);
+        }
+        return null;
     }
 
     @Override

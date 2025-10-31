@@ -1,7 +1,7 @@
 package com.jing.msc.cobweb.entity.sys.vo;
 
 import com.jing.common.core.base.BasePage;
-import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -11,7 +11,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@Tag(name = "系统菜单", description = "前端路由实体")
+@Schema(name = "系统菜单", description = "前端路由实体")
 public class SpiderQueryParam extends BasePage {
 
     private Long departmentId;

@@ -2,6 +2,7 @@ package com.jing.msc.cobweb.service.impl;
 
 import com.alibaba.fastjson.util.ParameterizedTypeImpl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Assert;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -51,6 +52,8 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Future;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -86,6 +89,11 @@ public class NovelServiceImpl extends ServiceImpl<NovelMapper, Novel> implements
      */
     private static final Map<Long, Future<?>> CRAWLING = new ConcurrentHashMap<>();
 
+    /**
+     * 章节名称正则
+     */
+    private static final String CHAPTER_REGEX = "第\\d+章[\\u4e00-\\u9fa5]+";
+
 
     @Override
     public BaseResp<List<Novel>> novels(NovelVo novel) {
@@ -95,8 +103,8 @@ public class NovelServiceImpl extends ServiceImpl<NovelMapper, Novel> implements
             wrapper.like("name", novel.getName());
         }
         IPage<Novel> page = new Page<>(novel.getPageIndex(), novel.getPageSize());
-        IPage<Novel> iPage = page(page, wrapper);
-        return BasePageResp.ok(iPage.getRecords(), iPage.getTotal(), iPage.getCurrent(), iPage.getSize());
+        page = page(page, wrapper);
+        return BasePageResp.ok(page.getRecords(), page.getTotal(), page.getCurrent(), page.getSize());
     }
 
     @Override
@@ -139,19 +147,53 @@ public class NovelServiceImpl extends ServiceImpl<NovelMapper, Novel> implements
             queryWrapper.eq("novel_id", novelId);
             List<NovelChapter> chapters = chapterService.list(queryWrapper);
             for (NovelChapter ch : chapters) {
-                builder.append(ch.getName()).append("\n");
                 QueryWrapper<NovelContent> contentQueryWrapper = new QueryWrapper<>();
                 contentQueryWrapper.eq("chapter_id", ch.getId());
                 NovelContent one = contentService.getOne(contentQueryWrapper);
+
+                logger.info("原章节内容 : {}", one.getContent());
+                List<String> matches = new ArrayList<>();
+                String content = extractAndReplace(CHAPTER_REGEX, one.getContent(), matches);
+                logger.info("匹配到的章节名称 : {}", matches);
+                logger.info("处理后章节内容 : {}", content);
+                builder.append(ch.getName()).append("\n");
+
                 builder.append(one.getContent()).append("\n\n");
+                break;
             }
             response.reset();
             response.setContentType("application/octet-stream");
             response.setHeader("Content-Disposition", "attachment; filename=" + URLEncoder.encode(novel.getName() + ".txt", "UTF-8"));
             response.getOutputStream().write(builder.toString().getBytes(StandardCharsets.UTF_8));
-        } catch (IOException e) {
+        } catch (
+                IOException e) {
             logger.error(e.getMessage(), e);
         }
+    }
+
+    /**
+     * 提取字符串中所有符合正则表达式的内容，并将匹配的内容替换为空字符串
+     *
+     * @param regex   正则表达式
+     * @param content 输入字符串
+     * @param matches 匹配到的子字符串
+     * @return 符合正则表达式的所有子字符串
+     */
+    public static String extractAndReplace(String regex, String content, List<String> matches) {
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(content);
+
+        // 用于构建最终结果
+        StringBuffer result = new StringBuffer();
+        while (matcher.find()) {
+            matches.add(matcher.group());
+            // 替换为空字符串
+            matcher.appendReplacement(result, "");
+        }
+
+        // 添加剩余未匹配的部分
+        matcher.appendTail(result);
+        return result.toString();
     }
 
     @Override
@@ -231,55 +273,45 @@ public class NovelServiceImpl extends ServiceImpl<NovelMapper, Novel> implements
         Future<?> submit = taskExecutor.submit(() -> {
             int success = 0;
             for (NovelChapter it : chapters) {
-                if (Thread.currentThread().isInterrupted()) {
-                    logger.info("任务【{}】被中断", novelId);
-                    break;
+                crawlSchema.setUrl(it.getPath());
+                String content = crawlService.crawl("/api/v1/crawl/basic", crawlSchema, outer);
+                if (StringUtils.isBlank(content)) {
+                    continue;
                 }
-                //crawlSchema.setUrl(it.getPath());
-                //String content = crawlService.crawl("/api/v1/crawl/basic", crawlSchema, outer);
-                //if (StringUtils.isBlank(content)) {
-                //    continue;
-                //}
                 success += 1;
                 logger.info("拉取成功章节 : {}", it.getName());
-                //
-                //NovelContent nc = new NovelContent();
-                //nc.setChapterId(it.getId());
-                //nc.setContent(content);
-                //contents.add(nc);
-                //
-                //crawled.add(it.getId());
+
+                contents.add(new NovelContent(it.getId(), content));
+                crawled.add(it.getId());
 
                 sendProgress(novelId, success, account);
 
-                try {
-                    Thread.sleep(3000); // 支持中断的阻塞操作
-                } catch (InterruptedException e) {
-                    logger.info("任务【{}】被中断2", novelId);
-                    break; // 捕获中断异常后退出任务
+                if (contents.size() < 10) {
+                    continue;
                 }
 
-                //if (contents.size() < 10) {
-                //    continue;
-                //}
-                //
-                //contentService.saveBatch(contents);
-                //
-                //UpdateWrapper<NovelChapter> updateWrapper = new UpdateWrapper<>();
-                //updateWrapper.set("status", 1);
-                //updateWrapper.in("id", crawled);
-                //chapterService.update(updateWrapper);
-                //
-                //contents.clear();
-                //crawled.clear();
+                contentService.saveBatch(contents);
+
+                UpdateWrapper<NovelChapter> updateWrapper = new UpdateWrapper<>();
+                updateWrapper.set("status", 1);
+                updateWrapper.in("id", crawled);
+                chapterService.update(updateWrapper);
+
+                contents.clear();
+                crawled.clear();
             }
 
-            //contentService.saveBatch(contents);
-            //
-            //UpdateWrapper<NovelChapter> updateWrapper = new UpdateWrapper<>();
-            //updateWrapper.set("status", 1);
-            //updateWrapper.in("id", crawled);
-            //chapterService.update(updateWrapper);
+            if (CollectionUtils.isEmpty(contents) || CollectionUtils.isEmpty(crawled)) {
+                logger.info("无可拉取的章节 : {}", success);
+                CRAWLING.remove(novelId);
+                return;
+            }
+            contentService.saveBatch(contents);
+
+            UpdateWrapper<NovelChapter> updateWrapper = new UpdateWrapper<>();
+            updateWrapper.set("status", 1);
+            updateWrapper.in("id", crawled);
+            chapterService.update(updateWrapper);
 
             logger.info("章节拉取完成 : {}", success);
             CRAWLING.remove(novelId);

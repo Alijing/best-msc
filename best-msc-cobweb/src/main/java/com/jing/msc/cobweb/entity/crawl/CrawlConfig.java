@@ -9,7 +9,10 @@ import com.jing.msc.cobweb.enums.crawl.DataType;
 import com.jing.msc.cobweb.enums.crawl.Mode;
 import com.jing.msc.cobweb.enums.crawl.RetType;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -24,6 +27,9 @@ import java.util.List;
  * @since 2024-12-18 11:35:10
  */
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @TableName(value = "crawl_config", autoResultMap = true)
 @Schema(description = "爬取配置")
 public class CrawlConfig implements Serializable {
