@@ -7,11 +7,12 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Assert;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.jing.common.core.base.BasePageResp;
-import com.jing.common.core.base.BaseResp;
+import com.jing.common.core.base.ApiResponse;
 import com.jing.common.core.enums.ResultEnum;
 import com.jing.common.core.exception.CustomException;
 import com.jing.common.core.util.StringUtils;
+import com.jing.msc.cobweb.common.PageResult;
+import com.jing.msc.cobweb.common.R;
 import com.jing.msc.cobweb.entity.NovelChapter;
 import com.jing.msc.cobweb.entity.NovelContent;
 import com.jing.msc.cobweb.entity.NovelCrawlConfig;
@@ -28,8 +29,8 @@ import com.jing.msc.cobweb.service.NovelCrawlConfigService;
 import com.jing.msc.cobweb.service.NovelService;
 import com.jing.msc.cobweb.service.crawl.CrawlConfigService;
 import com.jing.msc.cobweb.util.NumberChangeUtil;
+import com.jing.msc.cobweb.util.UserUtil;
 import com.jing.msc.cobweb.util.WebsocketUtil;
-import com.jing.msc.security.utils.UserUtil;
 import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -96,7 +97,7 @@ public class NovelServiceImpl extends ServiceImpl<NovelMapper, Novel> implements
 
 
     @Override
-    public BaseResp<List<Novel>> novels(NovelVo novel) {
+    public R novels(NovelVo novel) {
         QueryWrapper<Novel> wrapper = new QueryWrapper<>();
         wrapper.orderByDesc("create_time");
         if (null != novel.getName()) {
@@ -104,13 +105,13 @@ public class NovelServiceImpl extends ServiceImpl<NovelMapper, Novel> implements
         }
         IPage<Novel> page = new Page<>(novel.getPageIndex(), novel.getPageSize());
         page = page(page, wrapper);
-        return BasePageResp.ok(page.getRecords(), page.getTotal(), page.getCurrent(), page.getSize());
+        return R.ok(PageResult.of(page));
     }
 
     @Override
-    public BaseResp<Boolean> batchDelete(List<Long> ids) {
+    public R batchDelete(List<Long> ids) {
         if (CollectionUtils.isEmpty(ids)) {
-            return BaseResp.ok();
+            return R.ok();
         }
         removeBatchByIds(ids);
 
@@ -125,14 +126,14 @@ public class NovelServiceImpl extends ServiceImpl<NovelMapper, Novel> implements
         chapterService.remove(chapterWrapper);
 
         if (CollectionUtils.isEmpty(chapters)) {
-            return BaseResp.ok();
+            return R.ok();
         }
 
         List<Long> chapterId = chapters.stream().map(NovelChapter::getId).collect(Collectors.toList());
         QueryWrapper<NovelContent> contentWrapper = new QueryWrapper<>();
         contentWrapper.in("chapter_id", chapterId);
         contentService.remove(contentWrapper);
-        return BaseResp.ok();
+        return R.ok();
     }
 
     @Override
@@ -204,7 +205,7 @@ public class NovelServiceImpl extends ServiceImpl<NovelMapper, Novel> implements
         Assert.notNull(novel.getPath(), "小说路径不能为空");
 
         ParameterizedType inner = new ParameterizedTypeImpl(new Type[]{NovelChapter.class}, null, List.class);
-        ParameterizedType outer = new ParameterizedTypeImpl(new Type[]{inner}, null, BaseResp.class);
+        ParameterizedType outer = new ParameterizedTypeImpl(new Type[]{inner}, null, ApiResponse.class);
         List<NovelChapter> chapters = crawlService.crawl("/api/v1/crawl", getCrawlSchema(novelId, novel.getPath(), DataType.NOVEL_CHAPTER), outer);
         if (CollectionUtils.isEmpty(chapters)) {
             return 0;
@@ -265,7 +266,7 @@ public class NovelServiceImpl extends ServiceImpl<NovelMapper, Novel> implements
 
         List<NovelContent> contents = new ArrayList<>();
         List<Long> crawled = new ArrayList<>();
-        ParameterizedType outer = new ParameterizedTypeImpl(new Type[]{String.class}, null, BaseResp.class);
+        ParameterizedType outer = new ParameterizedTypeImpl(new Type[]{String.class}, null, ApiResponse.class);
         CrawlSchema crawlSchema = getCrawlSchema(novelId, null, DataType.NOVEL_CONTENT);
 
         String account = UserUtil.getUserAccount();
@@ -317,6 +318,14 @@ public class NovelServiceImpl extends ServiceImpl<NovelMapper, Novel> implements
             CRAWLING.remove(novelId);
         });
         CRAWLING.put(novelId, submit);
+    }
+
+    @Override
+    public void crawl(Long novelId) {
+        Assert.notNull(novelId, "小说ID不能为空");
+        Novel novel = getById(novelId);
+        Assert.notNull(novel, "小说不存在");
+        crawlService.crawl(novel, "/api/novel/crawl", Novel.class);
     }
 
     @Override

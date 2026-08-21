@@ -1,6 +1,7 @@
 package com.jing.msc.cobweb.entity.video;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.jing.msc.cobweb.enums.video.VideoStatusEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -8,6 +9,7 @@ import lombok.Data;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * <p>
@@ -18,7 +20,7 @@ import java.time.LocalDateTime;
  * @since 2024-10-25 10:01:03
  */
 @Data
-@TableName("video_taste")
+@TableName(value = "video_taste", autoResultMap = true)
 @Schema(description = "视频 - 情趣视频表")
 public class VideoTaste implements Serializable {
 
@@ -36,10 +38,6 @@ public class VideoTaste implements Serializable {
     @TableField("`name`")
     private String name;
 
-    @Schema(description = "演员")
-    @TableField("`performer`")
-    private String performer;
-
     @Schema(description = "发行时间")
     @TableField("`release_date`")
     private LocalDate releaseDate;
@@ -49,12 +47,16 @@ public class VideoTaste implements Serializable {
     private Integer rating;
 
     @Schema(description = "BT链接或下载口令")
-    @TableField("`bt_link`")
-    private String btLink;
+    @TableField("`magnet_uri`")
+    private String magnetUri;
 
     @Schema(description = "状态，0：未下载，1：已下载，2：已观看")
     @TableField("`status`")
     private VideoStatusEnum status;
+
+    @Schema(description = "视频图片预览")
+    @TableField(value = "`preview_img`", typeHandler = JacksonTypeHandler.class)
+    private List<String> previewImg;
 
     @Schema(description = "创建者用户Id")
     @TableField(value = "`gmt_creator`", fill = FieldFill.INSERT)

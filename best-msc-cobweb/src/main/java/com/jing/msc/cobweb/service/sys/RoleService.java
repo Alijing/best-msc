@@ -3,6 +3,7 @@ package com.jing.msc.cobweb.service.sys;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.jing.msc.cobweb.entity.sys.Role;
+import com.jing.msc.cobweb.entity.sys.vo.DictNode;
 import com.jing.msc.cobweb.entity.sys.vo.MenuSimpleInfo;
 import com.jing.msc.cobweb.entity.sys.vo.RoleInfo;
 
@@ -75,5 +76,13 @@ public interface RoleService extends IService<Role> {
      * @return {@link List }<{@link MenuSimpleInfo }>
      */
     List<MenuSimpleInfo> roleMenuRef(long id, Boolean permission);
+
+    /**
+     * 获取角色字典
+     *
+     * @param name 名称
+     * @return {@link List }<{@link DictNode }>
+     */
+    List<DictNode> dicts(String name);
 
 }

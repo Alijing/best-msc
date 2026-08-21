@@ -2,7 +2,7 @@ package com.jing.msc.cobweb.service;
 
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.jing.common.core.base.BaseResp;
+import com.jing.msc.cobweb.common.R;
 import com.jing.msc.cobweb.entity.book.Novel;
 import com.jing.msc.cobweb.entity.vo.NovelVo;
 
@@ -27,7 +27,7 @@ public interface NovelService extends IService<Novel> {
      * @author jing
      * @date 2022/4/21 15:16
      */
-    BaseResp<List<Novel>> novels(NovelVo novel);
+    R novels(NovelVo novel);
 
     /**
      * 通过 id 批量删除
@@ -37,7 +37,7 @@ public interface NovelService extends IService<Novel> {
      * @author jing
      * @date 2023/3/31 16:37
      */
-    BaseResp<Boolean> batchDelete(List<Long> ids);
+    R batchDelete(List<Long> ids);
 
     /**
      * 下载小说
@@ -63,6 +63,13 @@ public interface NovelService extends IService<Novel> {
      * @param novelId 小说Id
      */
     void crawlContent(Long novelId);
+
+    /**
+     * 小说数据采集
+     *
+     * @param novelId 小说Id
+     */
+    void crawl(Long novelId);
 
     /**
      * 取消爬取

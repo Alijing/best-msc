@@ -2,12 +2,14 @@ package com.jing.msc.cobweb.mapper.sys;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.jing.msc.cobweb.entity.sys.Role;
+import com.jing.msc.cobweb.entity.sys.Spider;
 import com.jing.msc.cobweb.entity.sys.SpiderDepartmentRef;
 import com.jing.msc.cobweb.entity.sys.SpiderRoleRef;
 import com.jing.msc.cobweb.entity.sys.vo.DepartmentNode;
+import com.jing.msc.cobweb.entity.sys.vo.MenuNode;
 import com.jing.msc.cobweb.entity.sys.vo.SpiderInfo;
 import com.jing.msc.cobweb.entity.sys.vo.SpiderQueryParam;
-import com.jing.msc.security.entity.Spider;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -20,6 +22,32 @@ import java.util.List;
  * @description :
  */
 public interface SpiderMapper extends BaseMapper<Spider> {
+
+
+    /**
+     * 通过 用户Id 查询权限信息
+     *
+     * @param spiderId 用户id
+     * @return {@link List}<{@link String}>
+     */
+    List<String> selectPermsByUserId(@Param("spiderId") Long spiderId);
+
+    /**
+     * 通过 用户Id 查询当前拥有的角色信息
+     *
+     * @param spiderId 用户id
+     * @return {@link List}<{@link String}>
+     */
+    List<Role> selectRoleByUserId(@Param("spiderId") Long spiderId);
+
+    /**
+     * 通过 用户Id 查询当前拥有的角色信息
+     *
+     * @param spiderId 用户id
+     * @param i18nId   i18nId
+     * @return {@link List}<{@link String}>
+     */
+    List<MenuNode> selectMenuByUserId(@Param("spiderId") Long spiderId, @Param("i18nId") Integer i18nId);
 
     /**
      * 查询用户信息

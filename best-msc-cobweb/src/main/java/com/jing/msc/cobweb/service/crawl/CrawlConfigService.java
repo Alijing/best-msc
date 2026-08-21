@@ -1,8 +1,10 @@
 package com.jing.msc.cobweb.service.crawl;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.jing.msc.cobweb.entity.book.Novel;
 import com.jing.msc.cobweb.entity.crawl.CrawlConfig;
 import com.jing.msc.cobweb.entity.crawl.dto.CrawlSchema;
+import com.jing.msc.cobweb.entity.crawl.dto.WebDataCollectConf;
 
 import java.lang.reflect.Type;
 import java.util.List;
@@ -48,22 +50,22 @@ public interface CrawlConfigService extends IService<CrawlConfig> {
     /**
      * 通过 目标Id 爬取数据
      *
-     * @param targetId 目标Id
+     * @param target 目标
+     * @param api    接口
+     * @param clazz  结果类型
      * @return 结果
-     * @author jing
-     * @date 2025/03/07 10:39
      */
-    <T> T crawl(Long targetId, Class<T> clazz);
+    <T> T crawl(Novel target, String api, Class<T> clazz);
 
     /**
      * 通过 目标Id 爬取数据
      *
-     * @param targetId 目标Id
+     * @param targetId    目标Id
+     * @param api         接口
+     * @param resultClass 结果类型
      * @return 结果
-     * @author jing
-     * @date 2025/03/07 10:39
      */
-    <T> T crawl(Long targetId, Type resultClass);
+    <T> T crawl(Long targetId, String api, Type resultClass);
 
 
     /**
@@ -75,5 +77,15 @@ public interface CrawlConfigService extends IService<CrawlConfig> {
      * @return 结果
      */
     <T> T crawl(String api, CrawlSchema schema, Type resultClass);
+
+    /**
+     * 爬取数据
+     *
+     * @param api         接口
+     * @param conf        数据采集配置
+     * @param resultClass 结果类型
+     * @return 结果
+     */
+    <T> T crawl(String api, WebDataCollectConf conf, Type resultClass);
 
 }

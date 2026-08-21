@@ -1,8 +1,8 @@
 package com.jing.msc.cobweb.controller.work;
 
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import com.jing.common.core.base.BaseResp;
 import com.jing.common.log.aspect.WebLog;
+import com.jing.msc.cobweb.common.R;
 import com.jing.msc.cobweb.service.work.OvertimeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -29,11 +29,11 @@ public class OvertimeController {
     @Operation(summary = "加班日志导入")
     @ApiOperationSupport(author = "Jing", order = 1)
     @PostMapping(value = "/import")
-    public BaseResp<Boolean> list(@RequestParam(value = "file") MultipartFile file) throws IOException {
+    public R list(@RequestParam(value = "file") MultipartFile file) throws IOException {
         if (file.isEmpty()) {
-            return BaseResp.error();
+            return R.fail(400, "文件不能为空");
         }
-        return BaseResp.ok(service.importOvertime(file));
+        return R.ok(service.importOvertime(file));
     }
 
 

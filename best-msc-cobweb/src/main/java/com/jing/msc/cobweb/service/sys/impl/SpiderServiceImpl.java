@@ -8,23 +8,19 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.jing.common.core.enums.ResultEnum;
 import com.jing.common.core.exception.CustomException;
-import com.jing.msc.cobweb.entity.sys.Department;
-import com.jing.msc.cobweb.entity.sys.Role;
-import com.jing.msc.cobweb.entity.sys.SpiderDepartmentRef;
-import com.jing.msc.cobweb.entity.sys.SpiderRoleRef;
+import com.jing.msc.cobweb.entity.sys.*;
 import com.jing.msc.cobweb.entity.sys.vo.SpiderInfo;
 import com.jing.msc.cobweb.entity.sys.vo.SpiderQueryParam;
 import com.jing.msc.cobweb.mapper.sys.SpiderMapper;
 import com.jing.msc.cobweb.service.sys.DepartmentService;
 import com.jing.msc.cobweb.service.sys.RoleService;
 import com.jing.msc.cobweb.service.sys.SpiderService;
-import com.jing.msc.security.entity.Spider;
-import com.jing.msc.security.utils.UserUtil;
+import com.jing.msc.cobweb.util.PasswordUtil;
+import com.jing.msc.cobweb.util.UserUtil;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,9 +43,6 @@ import java.util.stream.Collectors;
 public class SpiderServiceImpl extends ServiceImpl<SpiderMapper, Spider> implements SpiderService {
 
     private final Logger logger = LoggerFactory.getLogger(SpiderServiceImpl.class);
-
-    @Resource
-    private PasswordEncoder passwordEncoder;
 
     @Resource(name = "departmentService")
     private DepartmentService departmentService;
@@ -130,7 +123,7 @@ public class SpiderServiceImpl extends ServiceImpl<SpiderMapper, Spider> impleme
         if (!Objects.isNull(target.getId())) {
             spider.setId(target.getId());
         } else {
-            spider.setPassword(passwordEncoder.encode(target.getAccount()));
+            spider.setPassword(PasswordUtil.encrypt(target.getAccount()));
         }
         spider.setAccount(target.getAccount());
         spider.setName(target.getName());

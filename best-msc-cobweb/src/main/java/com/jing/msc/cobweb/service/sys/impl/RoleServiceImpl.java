@@ -8,10 +8,12 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.jing.msc.cobweb.entity.sys.Role;
 import com.jing.msc.cobweb.entity.sys.RoleMenuPermission;
 import com.jing.msc.cobweb.entity.sys.RoleMenuRef;
+import com.jing.msc.cobweb.entity.sys.vo.DictNode;
 import com.jing.msc.cobweb.entity.sys.vo.MenuSimpleInfo;
 import com.jing.msc.cobweb.entity.sys.vo.RoleInfo;
 import com.jing.msc.cobweb.entity.sys.vo.RoleMenuPerm;
 import com.jing.msc.cobweb.enums.sys.Permission;
+import com.jing.msc.cobweb.enums.sys.RoleStatusEnum;
 import com.jing.msc.cobweb.mapper.sys.RoleMapper;
 import com.jing.msc.cobweb.service.sys.MenuService;
 import com.jing.msc.cobweb.service.sys.RoleService;
@@ -29,6 +31,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -80,7 +83,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
         }
         role.setName(target.getName());
         role.setCode(target.getCode());
-        role.setStatus(target.getStatus());
+        role.setStatus(RoleStatusEnum.getByValue(target.getStatus()));
         role.setRemark(target.getRemark());
         boolean update = saveOrUpdate(role);
         if (!update) {
@@ -174,7 +177,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
         ret.setId(role.getId());
         ret.setName(role.getName());
         ret.setCode(role.getCode());
-        ret.setStatus(role.getStatus());
+        ret.setStatus(role.getStatus().getValue());
         ret.setRemark(role.getRemark());
 
         List<RoleMenuPerm> roleMenuPerms = menuService.menuPermsByRole(Collections.singletonList(id), null);
@@ -189,6 +192,24 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
             return Collections.emptyList();
         }
         return menuSimpleInfos;
+    }
+
+    @Override
+    public List<DictNode> dicts(String name) {
+        QueryWrapper<Role> query = new QueryWrapper<>();
+        if (StringUtils.isNotBlank(name)) {
+            query.like("name", name);
+        }
+        List<Role> list = list(query);
+        if (CollectionUtils.isEmpty( list)){
+            return Collections.emptyList();
+        }
+        return list.stream().map(role -> {
+            DictNode dictNode = new DictNode();
+            dictNode.setId(role.getId());
+            dictNode.setName(role.getName());
+            return dictNode;
+        }).collect(Collectors.toList());
     }
 
 }

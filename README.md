@@ -1,10 +1,8 @@
 # 微服务相关的学习记录
 
-
 ```java
 import com.*;
 ```
-
 
 ## Git 贡献提交规范
 
@@ -23,5 +21,23 @@ import com.*;
 - `mod` 不确定分类的修改
 - `wip` 开发中
 - `types` 类型
+
+```json
+{
+  "baseSelector": ".Readarea",
+  "fields": null,
+  "mode": 0,
+  "name": "CONTENT_1694292033679777796",
+  "url": "https://www.9efbb3.cfd/book/19277/1.html"
+}
+```
+
+
+编写视频（video）模块下，演员（performer）模块提示词，菜单地址是：/video/performer。
+演员（performer）信息有，演员Id(id)，演员姓名(name)，英文名(enUsName)，出生日期(birthday)，身高(height)，胸围(bust)
+，腰围(waistSize)，臀围(hipCircumference)，罩杯(cupSize)，爱好(hobby)，备注(remark)。
+该模块有列表展示、查询、查询参数重置，新增，编辑、删除功能。
+查询参数有：演员姓名(name)。
+
 
 

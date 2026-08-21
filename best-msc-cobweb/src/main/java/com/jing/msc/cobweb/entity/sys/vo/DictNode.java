@@ -1,0 +1,32 @@
+package com.jing.msc.cobweb.entity.sys.vo;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+/**
+ * @author : jing 
+ * @since : 2026/4/3 13:52
+ */
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Schema(name = "字典节点", description = "字典节点")
+public class DictNode {
+
+    @Schema(description = "字典项Id")
+    private Long id;
+
+    @Schema(description = "字典项父级Id")
+    private Long parentId;
+
+    @Schema(description = "字典项值")
+    private String name;
+
+    @Schema(description = "字典项子节点")
+    private List<DictNode> children;
+
+}

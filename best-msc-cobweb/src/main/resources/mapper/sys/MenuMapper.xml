@@ -2,11 +2,20 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.jing.msc.cobweb.mapper.sys.MenuMapper">
 
+    <select id="selectAll" resultType="com.jing.msc.cobweb.entity.sys.vo.MenuNode">
+        SELECT M.`id`, M.`parent_id`, MN.`name` AS name, M.`path`, M.`icon`
+        FROM sys_menu M
+                 LEFT JOIN sys_menu_name MN ON M.id = MN.menu_id
+        WHERE M.`logic_del` = 0
+          AND M.`status` = 0
+          AND MN.`i18n_id` = #{i18nId}
+        ORDER BY M.`parent_id`, M.`sort`
+    </select>
+
     <insert id="insertMenuName">
-        INSERT INTO sys_menu_name(id,lang, menu_id, name)
-        VALUES
+        INSERT INTO `sys_menu_name` (`id`, `menu_id`, `i18n_id`, `name`) VALUES
         <foreach collection="list" item="item" separator=",">
-            (#{item.id}, #{item.lang}, #{item.menuId}, #{item.name})
+            (#{item.id}, #{item.menuId}, #{item.i18nId}, #{item.name})
         </foreach>
     </insert>
 

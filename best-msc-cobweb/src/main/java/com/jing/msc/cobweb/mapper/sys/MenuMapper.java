@@ -3,10 +3,7 @@ package com.jing.msc.cobweb.mapper.sys;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.jing.msc.cobweb.entity.sys.Menu;
 import com.jing.msc.cobweb.entity.sys.MenuName;
-import com.jing.msc.cobweb.entity.sys.vo.MenuItem;
-import com.jing.msc.cobweb.entity.sys.vo.MenuSimpleInfo;
-import com.jing.msc.cobweb.entity.sys.vo.RoleMenuPerm;
-import com.jing.msc.cobweb.entity.sys.vo.RouteRecord;
+import com.jing.msc.cobweb.entity.sys.vo.*;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -24,11 +21,20 @@ import java.util.List;
 public interface MenuMapper extends BaseMapper<Menu> {
 
     /**
+     * 查询菜单节点
+     *
+     * @param i18nId 语言
+     * @return {@link List }<{@link MenuNode }>
+     */
+    List<MenuNode> selectAll(@Param("i18nId") Integer i18nId);
+
+
+    /**
      * 查询简单菜单信息
      *
      * @return {@link List }<{@link MenuItem }>
      */
-    List<MenuSimpleInfo> selectSimpleInfo(@Param("lang") String lang);
+    List<MenuSimpleInfo> selectSimpleInfo(@Param("i18nId") Integer i18nId);
 
     /**
      * 通过参数查询菜单id
@@ -44,7 +50,7 @@ public interface MenuMapper extends BaseMapper<Menu> {
      * @param lang 语言
      * @return {@link List }<{@link MenuItem }>
      */
-    List<MenuItem> selectMenuInfo(@Param("lang") String lang);
+    List<MenuItem> selectMenuInfo(@Param("i18nId") Integer i18nId);
 
     /**
      * 删除菜单名称

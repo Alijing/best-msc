@@ -3,8 +3,8 @@ package com.jing.msc.cobweb.controller.book;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.github.xiaoymin.knife4j.annotations.ApiSupport;
-import com.jing.common.core.base.BaseResp;
 import com.jing.common.log.aspect.WebLog;
+import com.jing.msc.cobweb.common.R;
 import com.jing.msc.cobweb.entity.NovelChapter;
 import com.jing.msc.cobweb.entity.book.Novel;
 import com.jing.msc.cobweb.entity.vo.NovelVo;
@@ -45,11 +45,10 @@ public class NovelController {
     @WebLog(description = "查询所有小说信息")
     @Operation(summary = "查询所有小说信息")
     @ApiOperationSupport(author = "Jing", order = 1)
-    //@PreAuthorize("@sgex.hasAuthority('sys:novel:list1111')")
     @GetMapping("/list")
-    public BaseResp<List<Novel>> novels(@RequestParam(value = "name", required = false) String name,
-                                        @RequestParam(value = "pageIndex") Integer current,
-                                        @RequestParam(value = "pageSize") Integer size) {
+    public R novels(@RequestParam(value = "name", required = false) String name,
+                   @RequestParam(value = "pageIndex") Integer current,
+                   @RequestParam(value = "pageSize") Integer size) {
         NovelVo novelVo = new NovelVo();
         if (null != name) {
             novelVo.setName(name);
@@ -62,31 +61,31 @@ public class NovelController {
     @Operation(summary = "通过 ID 查询小说信息")
     @ApiOperationSupport(author = "Jing", order = 2)
     @GetMapping("info/{novelId}")
-    public BaseResp<Novel> novelInfoById(@PathVariable("novelId") Long novelId) {
-        return BaseResp.ok(novelService.getById(novelId));
+    public R novelInfoById(@PathVariable("novelId") Long novelId) {
+        return R.ok(novelService.getById(novelId));
     }
 
     @Operation(summary = "新增小说信息")
     @ApiOperationSupport(author = "Jing", order = 2)
     @PostMapping("info")
-    public BaseResp<Long> add(@RequestBody Novel novel) {
+    public R add(@RequestBody Novel novel) {
         boolean save = novelService.save(novel);
-        return save ? BaseResp.ok(novel.getId()) : BaseResp.error("新增失败");
+        return save ? R.ok(novel.getId()) : R.fail(500, "新增失败");
     }
 
     @Operation(summary = "编辑小说信息")
     @ApiOperationSupport(author = "Jing", order = 2)
     @PutMapping("info")
-    public BaseResp<Long> edit(@RequestBody Novel novel) {
+    public R edit(@RequestBody Novel novel) {
         boolean save = novelService.updateById(novel);
-        return save ? BaseResp.ok(novel.getId()) : BaseResp.error("编辑失败");
+        return save ? R.ok(novel.getId()) : R.fail(500, "编辑失败");
     }
 
     @WebLog(description = "批量删除小说信息")
     @Operation(summary = "批量删除小说信息")
     @ApiOperationSupport(author = "Jing", order = 3)
     @DeleteMapping("info")
-    public BaseResp<Boolean> batchDelete(@RequestParam(value = "ids") List<Long> ids) {
+    public R batchDelete(@RequestParam(value = "ids") List<Long> ids) {
         return novelService.batchDelete(ids);
     }
 
@@ -96,10 +95,10 @@ public class NovelController {
     }
 
     @GetMapping("chapter/size/{novelId}")
-    public BaseResp<Long> chapterSize(@PathVariable("novelId") Long novelId) {
+    public R chapterSize(@PathVariable("novelId") Long novelId) {
         QueryWrapper<NovelChapter> wrapper = new QueryWrapper<>();
         wrapper.eq("novel_id", novelId);
-        return BaseResp.ok(chapterService.count(wrapper));
+        return R.ok(chapterService.count(wrapper));
     }
 
 }

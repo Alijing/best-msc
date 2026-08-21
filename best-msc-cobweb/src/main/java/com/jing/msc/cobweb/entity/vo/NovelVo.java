@@ -1,6 +1,6 @@
 package com.jing.msc.cobweb.entity.vo;
 
-import com.jing.common.core.base.BasePage;
+import com.jing.common.core.base.PagingRequest;
 
 import java.util.List;
 
@@ -11,7 +11,7 @@ import java.util.List;
  * @date : 2022/5/31 18:11
  * @description :
  */
-public class NovelVo extends BasePage {
+public class NovelVo extends PagingRequest {
 
     /**
      * 小说名称

@@ -28,5 +28,14 @@ public enum RoleStatusEnum implements IEnum<Integer> {
     public String toString() {
         return this.getDesc();
     }
+    
+    public static RoleStatusEnum getByValue(Integer value) {
+        for (RoleStatusEnum item : values()) {
+            if (item.getValue().equals(value)) {
+                return item;
+            }
+        }
+        return null;
+    }
 
 }

@@ -2,9 +2,9 @@ package com.jing.msc.cobweb.service.sys;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.jing.msc.cobweb.entity.sys.Spider;
 import com.jing.msc.cobweb.entity.sys.vo.SpiderInfo;
 import com.jing.msc.cobweb.entity.sys.vo.SpiderQueryParam;
-import com.jing.msc.security.entity.Spider;
 
 import java.util.List;
 

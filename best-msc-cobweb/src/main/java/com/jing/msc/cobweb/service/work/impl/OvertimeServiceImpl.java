@@ -7,7 +7,7 @@ import com.jing.msc.cobweb.entity.work.bo.OvertimeImport;
 import com.jing.msc.cobweb.mapper.work.OvertimeMapper;
 import com.jing.msc.cobweb.service.work.OvertimeService;
 import com.jing.msc.cobweb.util.PoiUtils;
-import io.jsonwebtoken.lang.Collections;
+import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -45,7 +45,7 @@ public class OvertimeServiceImpl extends ServiceImpl<OvertimeMapper, Overtime> i
 
         List<OvertimeImport> rowDataList = PoiUtils.readExcel(file.getInputStream(), suffix, null, OvertimeImport.class, rowData -> rowData);
 
-        if (Collections.isEmpty(rowDataList)) {
+        if (CollectionUtils.isEmpty(rowDataList)) {
             throw new RuntimeException("导入数据为空");
         }
         // 构建灵活的日期时间解析器

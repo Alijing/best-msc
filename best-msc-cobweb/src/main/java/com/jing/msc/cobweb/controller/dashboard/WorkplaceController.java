@@ -2,9 +2,9 @@ package com.jing.msc.cobweb.controller.dashboard;
 
 import cn.hutool.core.date.DateUtil;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import com.jing.common.core.base.BaseResp;
 import com.jing.common.core.util.JsonUtils;
 import com.jing.common.log.aspect.WebLog;
+import com.jing.msc.cobweb.common.R;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
@@ -29,19 +29,19 @@ public class WorkplaceController {
     @Operation(summary = "统计所有")
     @ApiOperationSupport(author = "Jing", order = 1)
     @GetMapping("/total")
-    public BaseResp<Map<String, Integer>> total() {
+    public R total() {
         Map<String, Integer> total = new HashMap<>();
         total.put("project", 102400);
         total.put("access", 81212);
         total.put("todo", 9280);
-        return BaseResp.ok(total);
+        return R.ok(total);
     }
 
     @WebLog(description = "获取项目")
     @Operation(summary = "获取项目")
     @ApiOperationSupport(author = "Jing", order = 1)
     @GetMapping("/project")
-    public BaseResp<List<Project>> project() {
+    public R project() {
         String json = "[\n" +
                 "  {\n" +
                 "    \"name\": \"Github\",\n" +
@@ -86,14 +86,14 @@ public class WorkplaceController {
                 "    \"time\": \"2023-09-18T14:00:00\"\n" +
                 "  }\n" +
                 "]";
-        return BaseResp.ok(JsonUtils.toList(json, Project.class));
+        return R.ok(JsonUtils.toList(json, Project.class));
     }
 
     @WebLog(description = "获取动态")
     @Operation(summary = "获取动态")
     @ApiOperationSupport(author = "Jing", order = 1)
     @GetMapping("/dynamic")
-    public BaseResp<List<Map<String, Object>>> dynamic() {
+    public R dynamic() {
         Map<String, Object> total = new HashMap<>();
         total.put("keys", Arrays.asList("workplace.push", "Github"));
         total.put("time", DateUtil.format(new Date(), "yyyy-MM-dd HH:mm:ss"));
@@ -104,14 +104,14 @@ public class WorkplaceController {
         data.add(total);
         data.add(total);
         data.add(total);
-        return BaseResp.ok(data);
+        return R.ok(data);
     }
 
     @WebLog(description = "获取团队信息")
     @Operation(summary = "获取团队信息")
     @ApiOperationSupport(author = "Jing", order = 1)
     @GetMapping("/team")
-    public BaseResp<List<Team>> team() {
+    public R team() {
         List<Team> team = new ArrayList<>();
         team.add(new Team("Github", "akar-icons:github-fill"));
         team.add(new Team("Vue", "logos:vue"));
@@ -119,21 +119,21 @@ public class WorkplaceController {
         team.add(new Team("React", "logos:react"));
         team.add(new Team("Webpack", "logos:webpack"));
         team.add(new Team("Vite", "vscode-icons:file-type-vite"));
-        return BaseResp.ok(team);
+        return R.ok(team);
     }
 
     @WebLog(description = "统计所有")
     @Operation(summary = "统计所有")
     @ApiOperationSupport(author = "Jing", order = 1)
     @GetMapping("/radar")
-    public BaseResp<List<Radar>> radar() {
+    public R radar() {
         List<Radar> radars = new ArrayList<>();
         radars.add(new Radar("workplace.quote", 65, 42, 50));
         radars.add(new Radar("workplace.contribution", 160, 30, 140));
         radars.add(new Radar("workplace.hot", 300, 20, 28));
         radars.add(new Radar("workplace.yield", 130, 35, 35));
         radars.add(new Radar("workplace.follow", 100, 80, 90));
-        return BaseResp.ok(radars);
+        return R.ok(radars);
     }
 
     @Data

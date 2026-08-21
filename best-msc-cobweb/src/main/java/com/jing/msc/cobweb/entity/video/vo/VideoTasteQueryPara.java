@@ -1,6 +1,6 @@
 package com.jing.msc.cobweb.entity.video.vo;
 
-import com.jing.common.core.base.BasePage;
+import com.jing.common.core.base.PagingRequest;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -11,7 +11,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-public class VideoTasteQueryPara extends BasePage {
+public class VideoTasteQueryPara extends PagingRequest {
 
     @Schema(description = "车牌号")
     private String number;

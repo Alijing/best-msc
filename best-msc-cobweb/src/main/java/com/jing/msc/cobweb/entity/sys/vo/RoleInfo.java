@@ -2,7 +2,6 @@ package com.jing.msc.cobweb.entity.sys.vo;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
-import com.jing.msc.cobweb.enums.sys.RoleStatusEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -31,7 +30,7 @@ public class RoleInfo implements Serializable {
     private String code;
 
     @Schema(description = "状态：0：可用，1：禁用")
-    private RoleStatusEnum status;
+    private Integer status;
 
     @Schema(description = "备注")
     private String remark;

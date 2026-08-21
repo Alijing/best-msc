@@ -1,6 +1,6 @@
 package com.jing.msc.cobweb.entity.sys.vo;
 
-import com.jing.common.core.base.BasePage;
+import com.jing.common.core.base.PagingRequest;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -17,7 +17,7 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = true)
 @Data
 @Schema(name = "单位组织", description = "单位组织查询对象")
-public class DepartmentQuery extends BasePage {
+public class DepartmentQuery extends PagingRequest {
 
    @Schema(name = "上级Id")
     private List<Long> ids;

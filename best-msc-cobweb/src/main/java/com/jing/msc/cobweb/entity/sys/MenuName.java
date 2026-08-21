@@ -4,9 +4,11 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.jing.msc.cobweb.enums.sys.I18nEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 
@@ -19,6 +21,8 @@ import java.io.Serializable;
  * @since 2024-07-04 16:04:54
  */
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 @TableName("sys_menu_name")
 @Schema(name = "系统菜单", description = "系统菜单名称表")
 public class MenuName implements Serializable {
@@ -34,8 +38,8 @@ public class MenuName implements Serializable {
     private Long menuId;
 
     @Schema(description = "语言类型")
-    @TableField("lang")
-    private String lang;
+    @TableField("i18n_id")
+    private I18nEnum i18nId;
 
     @Schema(description = "菜单名称")
     @TableField("name")

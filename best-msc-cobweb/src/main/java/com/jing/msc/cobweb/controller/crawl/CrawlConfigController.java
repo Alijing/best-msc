@@ -2,8 +2,8 @@ package com.jing.msc.cobweb.controller.crawl;
 
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.github.xiaoymin.knife4j.annotations.ApiSupport;
-import com.jing.common.core.base.BaseResp;
 import com.jing.common.log.aspect.WebLog;
+import com.jing.msc.cobweb.common.R;
 import com.jing.msc.cobweb.entity.crawl.CrawlConfig;
 import com.jing.msc.cobweb.service.crawl.CrawlConfigService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -33,9 +33,9 @@ public class CrawlConfigController {
     @Operation(summary = "配置信息新增")
     @ApiOperationSupport(author = "Jing", order = 1)
     @PostMapping("config")
-    public BaseResp<  List<Long>> saveBatchConfig(@RequestBody List<CrawlConfig> configs) {
+    public R saveBatchConfig(@RequestBody List<CrawlConfig> configs) {
         List<Long> longs = crawlService.saveBatchConfig(configs);
-        return BaseResp.ok(longs);
+        return R.ok(longs);
     }
 
 

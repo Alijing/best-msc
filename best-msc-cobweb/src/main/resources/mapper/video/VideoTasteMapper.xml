@@ -2,4 +2,31 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.jing.msc.cobweb.mapper.video.VideoTasteMapper">
 
+    <select id="tastes" resultType="com.jing.msc.cobweb.entity.video.vo.VideoTasteQueryRet">
+        SELECT T.`id`, T.`number`, T.`name`, GROUP_CONCAT(DISTINCT P.`name`) AS performer, T.`release_date`, T.`rating`,
+        T.`magnet_uri`, T.`status`, T.`gmt_create`
+        FROM VIDEO_TASTE T
+        LEFT JOIN VIDEO_TASTE_PERFORMER_REF R ON T.`id` = R.`taste_id`
+        LEFT JOIN VIDEO_PERFORMER P ON R.`performer_id` = P.`id`
+        <where>
+            <if test="number != null and number !='' ">
+                AND T.`number` LIKE CONCAT('%',#{number},'%')
+            </if>
+            <if test="performer != null">
+                AND R.`performer_id` = #{performer}
+            </if>
+            <if test="rating != null">
+                AND T.`rating` = #{rating}
+            </if>
+            <if test="status != null">
+                AND T.`status` = #{status}
+            </if>
+            <if test="gmtCreate != null and gmtCreate.size() == 2">
+                AND T.`gmt_create` BETWEEN #{gmtCreate[0]} AND #{gmtCreate[1]}
+            </if>
+        </where>
+        GROUP BY T.`id`, T.`gmt_create`
+        ORDER BY T.gmt_create DESC
+    </select>
+
 </mapper>

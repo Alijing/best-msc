@@ -1,83 +1,71 @@
 package com.jing.msc.cobweb.config;
 
-import com.alibaba.fastjson.parser.ParserConfig;
-import com.alibaba.fastjson.serializer.SerializeConfig;
-import com.alibaba.fastjson.serializer.SerializerFeature;
-import com.alibaba.fastjson.support.config.FastJsonConfig;
-import com.alibaba.fastjson.support.spring.FastJsonHttpMessageConverter;
-import com.jing.common.core.serialize.LocalDateTimeDeserializer;
+import com.jing.msc.cobweb.interceptor.AuthInterceptor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.MediaType;
-import org.springframework.http.converter.ByteArrayHttpMessageConverter;
-import org.springframework.http.converter.HttpMessageConverter;
-import org.springframework.http.converter.ResourceHttpMessageConverter;
-import org.springframework.http.converter.StringHttpMessageConverter;
-import org.springframework.http.converter.support.AllEncompassingFormHttpMessageConverter;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-import java.nio.charset.StandardCharsets;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-
 /**
- * @author : jing
- * @since : 2024/7/30 14:44
+ * Web MVC 配置
+ * <p>
+ * 负责：
+ * <ul>
+ *   <li>注册 {@link AuthInterceptor} 鉴权拦截器</li>
+ *   <li>配置 CORS 跨域</li>
+ * </ul>
+ *
+ * @author jing
  */
 @Configuration
+@RequiredArgsConstructor
 public class WebMvcConfig implements WebMvcConfigurer {
 
+    private final AuthInterceptor authInterceptor;
+
+    /**
+     * 注册拦截器
+     * <p>
+     * 拦截范围：所有路径
+     * 排除：登录、注册、健康检查、测试端点、接口文档
+     */
     @Override
-    public void configureMessageConverters(List<HttpMessageConverter<?>> converters) {
-        // 此配置非常重要，否则 controller 返回的字符串，会被序列化两次
-        converters.clear();
-        converters.add(new ByteArrayHttpMessageConverter());
-        // @ResponseBody 解决乱码
-        converters.add(new StringHttpMessageConverter(StandardCharsets.UTF_8));
-        converters.add(new ResourceHttpMessageConverter());
-        converters.add(new AllEncompassingFormHttpMessageConverter());
-        converters.add(fastJsonHttpMessageConverter());
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(authInterceptor)
+                .addPathPatterns("/**")
+                .excludePathPatterns(
+                        // 登录相关
+                        "/login",
+                        "/logout",
+                        "/register",
+                        // 健康检查
+                        "/health",
+                        // 测试端点（开发期）
+                        "/test/**",
+                        // Knife4j 接口文档
+                        "/doc.html",
+                        "/v3/api-docs/**",
+                        "/swagger-resources/**",
+                        "/webjars/**",
+                        "/favicon.ico",
+                        // WebSocket
+                        "/ws/**"
+                );
     }
 
-    private FastJsonHttpMessageConverter fastJsonHttpMessageConverter() {
-        // 构建一个 HttpMessageConverter FastJson 消息转换器
-        FastJsonHttpMessageConverter converter = new FastJsonHttpMessageConverter();
-        converter.setDefaultCharset(StandardCharsets.UTF_8);
-        // 定义配置，设置编码方式和格式化信息
-        FastJsonConfig config = new FastJsonConfig();
-        // 处理中文乱码
-        List<MediaType> mediaTypes = new ArrayList<>();
-        mediaTypes.add(MediaType.APPLICATION_JSON);
-        converter.setSupportedMediaTypes(mediaTypes);
-        // 全局 json 请求日期反序列化 --> LocalDateTime
-        ParserConfig parserConfig = new ParserConfig();
-        parserConfig.putDeserializer(LocalDateTime.class, new LocalDateTimeDeserializer());
-        config.setParserConfig(parserConfig);
-        // 全局 json 响应日期序列化 --> LocalDateTime
-        SerializeConfig serializeConfig = new SerializeConfig();
-        config.setSerializeConfig(serializeConfig);
-        config.setSerializerFeatures(
-                // 设置成 PrettyFormat 格式
-                SerializerFeature.PrettyFormat,
-                // 保留map空的字段
-                SerializerFeature.WriteMapNullValue,
-                // 将List类型的null转成[]
-                SerializerFeature.WriteNullListAsEmpty,
-                // 将Boolean类型的null转成false
-                SerializerFeature.WriteNullBooleanAsFalse,
-                // 日期格式转换
-                SerializerFeature.WriteDateUseDateFormat,
-                // 避免循环引用
-                SerializerFeature.DisableCircularReferenceDetect,
-                // 较大整数javascript丢失精度问题
-                SerializerFeature.BrowserCompatible,
-                // 枚举转字符串
-                SerializerFeature.WriteEnumUsingToString
-        );
-
-        // 将 FastJson 加到消息转换器中
-        converter.setFastJsonConfig(config);
-        return converter;
+    /**
+     * 跨域配置
+     * <p>
+     * 生产环境请将 allowedOriginPatterns 改为具体的前端域名。
+     */
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+        registry.addMapping("/**")
+                .allowedOriginPatterns("*")
+                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                .allowedHeaders("*")
+                .allowCredentials(true)
+                .maxAge(3600);
     }
-
 }

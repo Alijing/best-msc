@@ -3,6 +3,8 @@ package com.jing.msc.cobweb.service.video;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.jing.msc.cobweb.entity.video.VideoTaste;
+import com.jing.msc.cobweb.entity.video.vo.VideoTasteQueryRet;
+import com.jing.msc.cobweb.entity.video.vo.VideoTasteUpdate;
 
 import java.util.List;
 
@@ -21,12 +23,38 @@ public interface VideoTasteService extends IService<VideoTaste> {
      * 查询所有 Taste 视频列表
      *
      * @param keyword 搜索关键字
-     * @param status  状态，0：未下载，1：已下载，2：已观看
+     * @param performer  演员
+     * @param rating 评分
+     * @param status 状态，0：未下载，1：已下载，2：已观看
      * @param current 页码
-     * @param size    每页数量
-     * @return {@link List }<{@link VideoTaste }>
+     * @param size 每页数量
+     * @param gmtCreate 创建时间
+     * @return {@link List }<{@link VideoTasteQueryRet }>
      */
-    IPage<VideoTaste> tastes(String keyword, Integer status, Integer current, Integer size);
+    IPage<VideoTasteQueryRet> tastes(
+            String keyword,
+            Long performer,
+            Integer rating,
+            Integer status,
+            Integer current,
+            Integer size,
+            List<String> gmtCreate
+    );
+
+    /**
+     * 新增或编辑 Taste 视频信息
+     *
+     * @param video 视频信息
+     */
+    boolean updateInfo(VideoTasteUpdate video);
+
+    /**
+     * 获取 Taste 视频详情
+     *
+     * @param id  id
+     * @return {@link VideoTasteUpdate }
+     */
+    VideoTasteUpdate tasteInfo(Long id);
 
     /**
      * 校验 Taste 车牌号 是否唯一
@@ -42,6 +70,6 @@ public interface VideoTasteService extends IService<VideoTaste> {
      *
      * @param id id
      */
-    void preview(Long id);
+    List<String> preview(Long id);
 
 }

@@ -4,8 +4,8 @@ package com.jing.msc.cobweb.controller.sys;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.github.xiaoymin.knife4j.annotations.ApiSupport;
-import com.jing.common.core.base.BasePageResp;
-import com.jing.common.core.base.BaseResp;
+import com.jing.msc.cobweb.common.PageResult;
+import com.jing.msc.cobweb.common.R;
 import com.jing.common.log.aspect.WebLog;
 import com.jing.msc.cobweb.entity.sys.Department;
 import com.jing.msc.cobweb.entity.sys.vo.DepartmentNode;
@@ -46,55 +46,50 @@ public class DepartmentController {
     @WebLog(description = "查询单位组织信息")
     @Operation(summary = "查询单位组织信息")
     @ApiOperationSupport(author = "Jing", order = 1)
-    //@PreAuthorize("@sgex.hasAuthority('sys:department:list')")
     @PostMapping("/list")
-    public BaseResp<List<DepartmentNode>> list(@RequestBody DepartmentQuery query) {
+    public R<PageResult<DepartmentNode>> list(@RequestBody DepartmentQuery query) {
         IPage<DepartmentNode> departments = service.departmentTree(query);
-        if (CollectionUtils.isEmpty(departments.getRecords())) {
-            return BaseResp.ok();
+        if (departments.getRecords() == null || departments.getRecords().isEmpty()) {
+            return R.ok(PageResult.empty());
         }
-        return BasePageResp.ok(departments.getRecords(), departments.getTotal(), departments.getCurrent(), departments.getSize());
+        return R.ok(PageResult.of(departments));
     }
 
     @WebLog(description = "查询单位组织简单信息")
     @Operation(summary = "查询单位组织简单信息")
     @ApiOperationSupport(author = "Jing", order = 1)
-    //@PreAuthorize("@sgex.hasAuthority('sys:department:list')")
     @GetMapping("/simple/list")
-    public BaseResp<List<DepartmentNode>> simpleList() {
+    public R<List<DepartmentNode>> simpleList() {
         List<DepartmentNode> departments = service.simpleList();
         if (CollectionUtils.isEmpty(departments)) {
-            return BaseResp.ok(new ArrayList<>());
+            return R.ok(new ArrayList<>());
         }
-        return BaseResp.ok(departments);
+        return R.ok(departments);
     }
 
 
     @WebLog(description = "新增或编辑单位组织信息")
     @Operation(summary = "新增或编辑单位组织信息")
     @ApiOperationSupport(author = "Jing", order = 1)
-    //@PreAuthorize("@sgex.hasAuthority('sys:department:update')")
     @PostMapping("/update")
-    public BaseResp<Long> update(@RequestBody Department department) {
+    public R<Long> update(@RequestBody Department department) {
         boolean update = service.saveOrUpdate(department);
         if (update) {
-            return BaseResp.ok(department.getId());
+            return R.ok(department.getId());
         }
-        return BaseResp.error("更新失败");
+        return R.fail(500, "更新失败");
     }
 
     @WebLog(description = "删除单位组织信息")
     @Operation(summary = "删除单位组织信息")
     @ApiOperationSupport(author = "Jing", order = 1)
-    //@PreAuthorize("@sgex.hasAuthority('sys:department:del')")
     @PostMapping("/del")
-    public BaseResp<Long> del(@RequestBody DepartmentQuery query) {
+    public R del(@RequestBody DepartmentQuery query) {
         if (CollectionUtils.isEmpty(query.getIds())) {
-            return BaseResp.ok();
+            return R.ok();
         }
         service.removeByIds(query.getIds());
-        return BaseResp.ok();
+        return R.ok();
     }
 
 }
-

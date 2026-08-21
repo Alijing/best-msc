@@ -1,8 +1,8 @@
 package com.jing.msc.cobweb.controller.dashboard;
 
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import com.jing.common.core.base.BaseResp;
 import com.jing.common.log.aspect.WebLog;
+import com.jing.msc.cobweb.common.R;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
@@ -30,34 +30,34 @@ public class AnalysisController {
     @Operation(summary = "统计所有")
     @ApiOperationSupport(author = "Jing", order = 1)
     @GetMapping("/total")
-    public BaseResp<Map<String, Integer>> total() {
+    public R total() {
         Map<String, Integer> total = new HashMap<>();
         total.put("users", 102400);
         total.put("messages", 81212);
         total.put("moneys", 9280);
         total.put("shoppings", 13600);
-        return BaseResp.ok(total);
+        return R.ok(total);
     }
 
     @WebLog(description = "用户访问源")
     @Operation(summary = "用户访问源")
     @ApiOperationSupport(author = "Jing", order = 1)
     @GetMapping("/userAccessSource")
-    public BaseResp<List<UserAccessSource>> userAccessSource() {
+    public R userAccessSource() {
         List<UserAccessSource> data = new ArrayList<>();
         data.add(new UserAccessSource("analysis.directAccess", "1000"));
         data.add(new UserAccessSource("analysis.mailMarketing", "310"));
         data.add(new UserAccessSource("analysis.allianceAdvertising", "234"));
         data.add(new UserAccessSource("analysis.videoAdvertising", "135"));
         data.add(new UserAccessSource("analysis.searchEngines", "1548"));
-        return BaseResp.ok(data);
+        return R.ok(data);
     }
 
     @WebLog(description = "每周用户活动")
     @Operation(summary = "每周用户活动")
     @ApiOperationSupport(author = "Jing", order = 1)
     @GetMapping("/weeklyUserActivity")
-    public BaseResp<List<UserAccessSource>> weeklyUserActivity() {
+    public R weeklyUserActivity() {
         List<UserAccessSource> data = new ArrayList<>();
         data.add(new UserAccessSource("analysis.monday", "13253"));
         data.add(new UserAccessSource("analysis.tuesday", "34235"));
@@ -66,14 +66,14 @@ public class AnalysisController {
         data.add(new UserAccessSource("analysis.friday", "24643"));
         data.add(new UserAccessSource("analysis.saturday", "1322"));
         data.add(new UserAccessSource("analysis.sunday", "1324"));
-        return BaseResp.ok(data);
+        return R.ok(data);
     }
 
     @WebLog(description = "每周用户活动")
     @Operation(summary = "每周用户活动")
     @ApiOperationSupport(author = "Jing", order = 1)
     @GetMapping("/monthlySales")
-    public BaseResp<List<MonthlySales>> monthlySales() {
+    public R monthlySales() {
         List<MonthlySales> data = new ArrayList<>();
         data.add(new MonthlySales("100", "120", "analysis.january"));
         data.add(new MonthlySales("120", "82", "analysis.february"));
@@ -87,7 +87,7 @@ public class AnalysisController {
         data.add(new MonthlySales("185", "56", "analysis.october"));
         data.add(new MonthlySales("118", "99", "analysis.november"));
         data.add(new MonthlySales("123", "123", "analysis.december"));
-        return BaseResp.ok(data);
+        return R.ok(data);
     }
 
     @Data

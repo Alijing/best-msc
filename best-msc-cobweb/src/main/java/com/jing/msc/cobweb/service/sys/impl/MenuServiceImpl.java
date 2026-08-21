@@ -10,10 +10,11 @@ import com.jing.common.core.util.JsonUtils;
 import com.jing.msc.cobweb.entity.sys.Menu;
 import com.jing.msc.cobweb.entity.sys.MenuName;
 import com.jing.msc.cobweb.entity.sys.vo.*;
+import com.jing.msc.cobweb.enums.sys.I18nEnum;
 import com.jing.msc.cobweb.enums.sys.Permission;
 import com.jing.msc.cobweb.mapper.sys.MenuMapper;
 import com.jing.msc.cobweb.service.sys.MenuService;
-import com.jing.msc.security.utils.UserUtil;
+import com.jing.msc.cobweb.util.UserUtil;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -54,13 +55,13 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
             MenuName name = new MenuName();
             name.setId(IdWorker.getId());
             name.setMenuId(it.getId());
-            name.setLang("zh-CN");
+            name.setI18nId(I18nEnum.zh_CN);
             name.setName(it.getTitle());
             names.add(name);
             MenuName name2 = new MenuName();
             name2.setId(IdWorker.getId());
             name2.setMenuId(it.getId());
-            name2.setLang("en");
+            name2.setI18nId(I18nEnum.en_US);
             name2.setName(it.getTitle());
             names.add(name2);
         }
@@ -107,10 +108,120 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
     // ***********************************************************************************************************
 
     @Override
+    public List<MenuNode> menuTree() {
+        List<MenuNode> menuNodes = baseMapper.selectAll(UserUtil.getI18n().getValue());
+        return buildMenuTree(menuNodes, 0L);
+    }
+
+    @Override
+    public MenuUpdate detail(Long id) {
+        if (Objects.isNull(id)) {
+            throw new CustomException(ResultEnum.PARAM_ERROR);
+        }
+
+        // 查询菜单基本信息
+        Menu menu = getById(id);
+        if (Objects.isNull(menu)) {
+            throw new CustomException(ResultEnum.DATA_NOT_EXIST);
+        }
+
+        // 转换为 MenuUpdate 对象
+        MenuUpdate menuUpdate = BeanUtil.copyProperties(menu, MenuUpdate.class);
+
+        // 查询菜单的国际化名称
+        List<MenuName> menuNames = baseMapper.selectMenuName(id);
+        if (CollectionUtils.isNotEmpty(menuNames)) {
+            List<DictNode> collect = menuNames.stream().map(menuName -> {
+                DictNode dictNode = new DictNode();
+                dictNode.setId(menuName.getI18nId().getValue().longValue());
+                dictNode.setName(menuName.getName());
+                return dictNode;
+            }).collect(Collectors.toList());
+            menuUpdate.setI18ns(collect);
+        }
+
+        return menuUpdate;
+    }
+
+    @Override
+    public List<MenuNode> buildMenuTree(List<MenuNode> menus, Long parentId) {
+        if (CollectionUtils.isEmpty(menus)) {
+            return Collections.emptyList();
+        }
+
+        if (Objects.isNull(parentId) || Objects.equals(parentId, 0L)) {
+            parentId = 0L;
+            menus.add(new MenuNode(0L, null, "虚拟根节点", "/", null, null));
+        }
+        //进行数据封装
+        Map<Long, MenuNode> treeMap = new HashMap<>();
+        for (MenuNode mp : menus) {
+            treeMap.put(mp.getId(), mp);
+        }
+
+        //遍历设置所有节点的子节点
+        for (MenuNode mp : menus) {
+            Long pid = mp.getParentId() != null ? mp.getParentId() : null;
+            if (pid == null) {
+                continue;
+            }
+
+            MenuNode parent = treeMap.get(pid);
+            if (parent == null) {
+                continue;
+            }
+
+            List<MenuNode> children = parent.getChildren();
+            if (children == null) {
+                children = new ArrayList<>();
+                parent.setChildren(children);
+            }
+            children.add(mp);
+        }
+
+        List<MenuNode> topMenus = null;
+        MenuNode root = treeMap.get(parentId);
+        if (root != null && root.getChildren() != null) {
+            topMenus = root.getChildren();
+        }
+        return topMenus;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class, propagation = Propagation.NESTED)
+    public boolean addMenu(MenuUpdate menu) {
+        Menu insert = BeanUtil.copyProperties(menu, Menu.class);
+        String name = menu.getI18ns().stream()
+                .filter(dictNode -> Objects.equals(UserUtil.getI18n().getValue(), dictNode.getId().intValue()))
+                .findFirst()
+                .map(DictNode::getName)
+                .orElseThrow(() -> new CustomException(ResultEnum.PARAM_ERROR));
+        insert.setName(name);
+        boolean update = save(insert);
+        if (!update) {
+            throw new CustomException(ResultEnum.SQL_EXCEPTION);
+        }
+        refreshMenuName(menu.getI18ns(), insert.getId());
+        return true;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class, propagation = Propagation.NESTED)
+    public boolean editMenu(MenuUpdate menu) {
+        Menu update = BeanUtil.copyProperties(menu, Menu.class);
+        boolean updated = updateById(update);
+        if (!updated) {
+            throw new CustomException(ResultEnum.SQL_EXCEPTION);
+        }
+        refreshMenuName(menu.getI18ns(), menu.getId());
+        return true;
+    }
+
+    @Override
     public List<CascaderDictItem> simpleInfo(boolean all, boolean current, boolean permission) {
         // 如果是超级管理员，则查询所有菜单
         if (-1 == UserUtil.getUserId()) {
-            List<MenuSimpleInfo> menuItems = baseMapper.selectSimpleInfo(UserUtil.getLang());
+            List<MenuSimpleInfo> menuItems = baseMapper.selectSimpleInfo(UserUtil.getI18n().getValue());
             if (CollectionUtils.isEmpty(menuItems)) {
                 return Collections.emptyList();
             }
@@ -145,43 +256,12 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
         return Collections.emptyList();
     }
 
-    private List<CascaderDictItem> buildCascaderDictItem(long parentId, List<MenuSimpleInfo> menuItems) {
-        if (CollectionUtils.isEmpty(menuItems)) {
-            return Collections.emptyList();
-        }
-        List<CascaderDictItem> dictItems = new ArrayList<>();
-        for (MenuSimpleInfo item : menuItems) {
-            if (!Objects.equals(item.getParentId(), parentId)) {
-                continue;
-            }
-            CascaderDictItem dict = new CascaderDictItem();
-            BeanUtil.copyProperties(item, dict);
-            dict.setChildren(buildCascaderDictItem(item.getId(), menuItems));
-            dictItems.add(dict);
-        }
-        return dictItems;
-    }
-
-    @Override
-    public List<RouteRecord> menuList(String name) {
-        Menu me = new Menu();
-        me.setName(name);
-        List<Long> collect = baseMapper.menuIdByParam(me, UserUtil.getLang());
-        if (CollectionUtils.isEmpty(collect)) {
-            return Collections.emptyList();
-        }
-        List<MenuItem> menuItems = buildTreeAllNode(collect, null, null, null);
-        if (CollectionUtils.isEmpty(menuItems)) {
-            return Collections.emptyList();
-        }
-        return buildRoute(0L, menuItems);
-    }
 
     @Override
     public List<RouteRecord> currentUserMenu() {
         // 如果是超级管理员，则查询所有菜单
         if (-1 == UserUtil.getUserId()) {
-            List<MenuItem> menuItems = baseMapper.selectMenuInfo(UserUtil.getLang());
+            List<MenuItem> menuItems = baseMapper.selectMenuInfo(UserUtil.getI18n().getValue());
             return buildRoute(0L, menuItems);
         }
 
@@ -196,105 +276,6 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
             return Collections.emptyList();
         }
         return buildRoute(0L, tarNodes);
-    }
-
-    /**
-     * 查询 当前角色有权限的菜单 并查询其所有上级菜单，以便构建菜单树
-     *
-     * @param roleIds    角色id
-     * @param roleCodes  角色编码
-     * @param permission 是否查询权限
-     * @return {@link List }<{@link MenuItem }>
-     */
-    private List<MenuItem> buildTreeAllNode(List<Long> curMenuIds, List<Long> roleIds, List<String> roleCodes, Boolean permission) {
-        List<MenuItem> menuItems = baseMapper.selectMenuInfo(UserUtil.getLang());
-        if (CollectionUtils.isEmpty(menuItems)) {
-            return Collections.emptyList();
-        }
-
-        List<RoleMenuPerm> roleMenuPerms = new ArrayList<>();
-        if (Objects.nonNull(permission) && permission) {
-            roleMenuPerms = baseMapper.selectPermissionsByRole(roleIds, roleCodes, null);
-        }
-
-        List<MenuItem> tar = new ArrayList<>();
-        for (MenuItem it : menuItems) {
-            if (CollectionUtils.isEmpty(curMenuIds)) {
-                break;
-            }
-            if (!curMenuIds.contains(it.getId())) {
-                continue;
-            }
-            curMenuIds.remove(it.getId());
-
-            if (Objects.nonNull(permission) && permission) {
-                it.setPermission(findPermission(it.getId(), roleMenuPerms));
-            }
-
-            tar.add(it);
-            List<MenuItem> parent = findParent(it.getParentId(), menuItems);
-            if (CollectionUtils.isEmpty(parent)) {
-                continue;
-            }
-
-            if (Objects.nonNull(permission) && permission) {
-                for (MenuItem pt : parent) {
-                    pt.setPermission(findPermission(pt.getId(), roleMenuPerms));
-                }
-            }
-
-            tar.addAll(parent);
-        }
-        return tar.stream().distinct().collect(Collectors.toList());
-    }
-
-    private List<MenuItem> findParent(Long parentId, List<MenuItem> menuItems) {
-        List<MenuItem> tar = new ArrayList<>();
-        for (MenuItem it : menuItems) {
-            if (!Objects.equals(it.getId(), parentId)) {
-                continue;
-            }
-            tar.add(it);
-            tar.addAll(findParent(it.getParentId(), menuItems));
-        }
-        return tar;
-    }
-
-    @Override
-    @Transactional(rollbackFor = Exception.class, propagation = Propagation.NESTED)
-    public boolean addMenu(RouteRecord route) {
-        Menu menu = BeanUtil.copyProperties(route, Menu.class);
-        BeanUtil.copyProperties(route.getMeta(), menu);
-        menu.setParentId(Objects.isNull(route.getParentId()) ? 0L : route.getParentId());
-        menu.setPermKey("test:info:all");
-        boolean update = save(menu);
-        if (!update) {
-            throw new CustomException(ResultEnum.SQL_EXCEPTION);
-        }
-        refreshMenuName(route.getI18ns(), menu.getId());
-        return true;
-    }
-
-    @Override
-    @Transactional(rollbackFor = Exception.class, propagation = Propagation.NESTED)
-    public boolean editMenu(RouteRecord route) {
-        Menu menu = BeanUtil.copyProperties(route, Menu.class);
-        BeanUtil.copyProperties(route.getMeta(), menu);
-        boolean update = updateById(menu);
-        if (!update) {
-            throw new CustomException(ResultEnum.SQL_EXCEPTION);
-        }
-        refreshMenuName(route.getI18ns(), menu.getId());
-        return true;
-    }
-
-    private void refreshMenuName(List<MenuName> i18ns, long menuId) {
-        if (CollectionUtils.isEmpty(i18ns)) {
-            return;
-        }
-        i18ns.forEach(it -> it.setMenuId(menuId));
-        baseMapper.deleteNameById(Collections.singletonList(menuId));
-        baseMapper.insertMenuName(i18ns);
     }
 
     @Override
@@ -386,6 +367,96 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
             menuSimpleInfos.add(msi);
         }
         return simpleMenuInfoTree(0L, menuSimpleInfos);
+    }
+
+    private List<CascaderDictItem> buildCascaderDictItem(long parentId, List<MenuSimpleInfo> menuItems) {
+        if (CollectionUtils.isEmpty(menuItems)) {
+            return Collections.emptyList();
+        }
+        List<CascaderDictItem> dictItems = new ArrayList<>();
+        for (MenuSimpleInfo item : menuItems) {
+            if (!Objects.equals(item.getParentId(), parentId)) {
+                continue;
+            }
+            CascaderDictItem dict = new CascaderDictItem();
+            BeanUtil.copyProperties(item, dict);
+            dict.setChildren(buildCascaderDictItem(item.getId(), menuItems));
+            dictItems.add(dict);
+        }
+        return dictItems;
+    }
+
+    /**
+     * 查询 当前角色有权限的菜单 并查询其所有上级菜单，以便构建菜单树
+     *
+     * @param roleIds    角色id
+     * @param roleCodes  角色编码
+     * @param permission 是否查询权限
+     * @return {@link List }<{@link MenuItem }>
+     */
+    private List<MenuItem> buildTreeAllNode(List<Long> curMenuIds, List<Long> roleIds, List<String> roleCodes, Boolean permission) {
+        List<MenuItem> menuItems = baseMapper.selectMenuInfo(UserUtil.getI18n().getValue());
+        if (CollectionUtils.isEmpty(menuItems)) {
+            return Collections.emptyList();
+        }
+
+        List<RoleMenuPerm> roleMenuPerms = new ArrayList<>();
+        if (Objects.nonNull(permission) && permission) {
+            roleMenuPerms = baseMapper.selectPermissionsByRole(roleIds, roleCodes, null);
+        }
+
+        List<MenuItem> tar = new ArrayList<>();
+        for (MenuItem it : menuItems) {
+            if (CollectionUtils.isEmpty(curMenuIds)) {
+                break;
+            }
+            if (!curMenuIds.contains(it.getId())) {
+                continue;
+            }
+            curMenuIds.remove(it.getId());
+
+            if (Objects.nonNull(permission) && permission) {
+                it.setPermission(findPermission(it.getId(), roleMenuPerms));
+            }
+
+            tar.add(it);
+            List<MenuItem> parent = findParent(it.getParentId(), menuItems);
+            if (CollectionUtils.isEmpty(parent)) {
+                continue;
+            }
+
+            if (Objects.nonNull(permission) && permission) {
+                for (MenuItem pt : parent) {
+                    pt.setPermission(findPermission(pt.getId(), roleMenuPerms));
+                }
+            }
+
+            tar.addAll(parent);
+        }
+        return tar.stream().distinct().collect(Collectors.toList());
+    }
+
+    private List<MenuItem> findParent(Long parentId, List<MenuItem> menuItems) {
+        List<MenuItem> tar = new ArrayList<>();
+        for (MenuItem it : menuItems) {
+            if (!Objects.equals(it.getId(), parentId)) {
+                continue;
+            }
+            tar.add(it);
+            tar.addAll(findParent(it.getParentId(), menuItems));
+        }
+        return tar;
+    }
+
+    private void refreshMenuName(List<DictNode> i18ns, long menuId) {
+        if (CollectionUtils.isEmpty(i18ns)) {
+            return;
+        }
+        List<MenuName> collect = i18ns.stream()
+                .map(it -> new MenuName(IdWorker.getId(), menuId, I18nEnum.getByValue(Math.toIntExact(it.getId())), it.getName()))
+                .collect(Collectors.toList());
+        baseMapper.deleteNameById(Collections.singletonList(menuId));
+        baseMapper.insertMenuName(collect);
     }
 
     private String findPermission(long menuId, List<RoleMenuPerm> roleMenuPerms) {

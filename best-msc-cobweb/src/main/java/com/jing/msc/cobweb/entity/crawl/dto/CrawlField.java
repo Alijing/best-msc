@@ -6,34 +6,7 @@ import lombok.Data;
 /**
  * @author : jing
  * @since : 2024/12/18 14:36
- *<p/>
- *{
- *     "baseSelector": ".product",
- *     "fields": [
- *         {
- *             "name": "title",
- *             "selector": ".title",
- *             "type": "text"
- *         },
- *         {
- *             "name": "image_url",
- *             "selector": ".product-image",
- *             "type": "attribute",
- *             "attribute": "src"
- *         },
- *         {
- *             "name": "price",
- *             "selector": ".price",
- *             "type": "regex",
- *             "pattern": "^.{1,}$"
- *         },
- *         {
- *             "name": "description_html",
- *             "selector": ".description",
- *             "type": "html"
- *         }
- *     ]
- * }
+ * <p/>
  */
 @Data
 @Schema(description = "采集字段")
@@ -41,6 +14,9 @@ public class CrawlField {
 
     @Schema(description = "字段key")
     private String name;
+
+    @Schema(description = "判断数据唯一的标记")
+    private Boolean unique;
 
     @Schema(description = "字段CSS")
     private String selector;
@@ -56,10 +32,10 @@ public class CrawlField {
             "- html: 获取.description元素的完整HTML.")
     private String type;
 
-    @Schema(description = "字段")
+    @Schema(description = "HTML属性（例如，src, href）")
     private String attribute;
 
-    @Schema(description = "字段")
+    @Schema(description = "")
     private String pattern;
 
 }
