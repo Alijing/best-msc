@@ -15,7 +15,7 @@ public enum ResultEnum {
     UNKNOWN_ERROR(false, 20001, "未知错误"),
     PARAM_ERROR(false, 20002, "参数错误"),
     NULL_POINT(false, 20003, "空指针异常"),
-    HTTP_CLIENT_ERROR(false, 20004, "空指针异常"),
+    HTTP_CLIENT_ERROR(false, 20004, "HTTP客户端错误"),
     SQL_EXCEPTION(false, 20005, "sql执行异常"),
     DUPLICATE_KEY(false, 20006, "主键冲突"),
     METHOD_NOT_ALLOWED(false, 20007, "请求方式不支持异常"),
@@ -36,6 +36,8 @@ public enum ResultEnum {
     SERVICE_UNAVAILABLE(false, 20020, "服务不可用"),
 
     TASK_EXECUTING(false, 20021, "任务执行中..."),
+
+    DATA_NOT_EXIST(false, 20022, "数据不存在"),
 
     ;
 

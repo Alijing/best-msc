@@ -13,7 +13,6 @@
     <modules>
         <module>best-msc-common</module>
         <module>best-msc-cobweb</module>
-        <module>best-msc-binbin</module>
     </modules>
 
     <properties>
@@ -127,17 +126,6 @@
             </dependency>
 
             <dependency>
-                <groupId>us.codecraft</groupId>
-                <artifactId>webmagic-core</artifactId>
-                <version>0.10.1</version>
-            </dependency>
-            <dependency>
-                <groupId>us.codecraft</groupId>
-                <artifactId>webmagic-extension</artifactId>
-                <version>0.10.1</version>
-            </dependency>
-
-            <dependency>
                 <groupId>com.alibaba</groupId>
                 <artifactId>easyexcel</artifactId>
                 <version>3.3.3</version>
@@ -215,16 +203,6 @@
             <dependency>
                 <groupId>com.jing.msc</groupId>
                 <artifactId>best-msc-core</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.jing.msc</groupId>
-                <artifactId>best-msc-security</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.jing.msc</groupId>
-                <artifactId>best-msc-swagger</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

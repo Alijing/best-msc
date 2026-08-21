@@ -1,6 +1,6 @@
 package com.jing.common.core.util;
 
-import com.jing.common.core.base.BaseResp;
+import com.jing.common.core.base.ApiResponse;
 import com.jing.common.core.enums.ResultEnum;
 import com.jing.common.core.vo.ResponseData;
 import org.apache.commons.lang3.ObjectUtils;
@@ -642,7 +642,7 @@ public class SouthInterfaceUtils {
             responseData = new ResponseData();
             if (e instanceof HttpHostConnectException) {
                 responseData.setStatus(HttpStatus.SC_BAD_GATEWAY);
-                responseData.setResponseBody(BaseResp.error(ResultEnum.SERVICE_UNAVAILABLE));
+                responseData.setResponseBody(ApiResponse.error(ResultEnum.SERVICE_UNAVAILABLE));
             }
         } finally {
             try {

@@ -15,7 +15,6 @@
         <module>best-msc-core</module>
         <module>best-msc-generator</module>
         <module>best-msc-log</module>
-        <module>best-msc-security</module>
     </modules>
 
     <description>

@@ -28,6 +28,6 @@ public class Constants {
     /**
      * token 过期时间 秒
      */
-    public static final int TOKEN_EXPIRES_TIME = 3000;
+    public static final int TOKEN_EXPIRES_TIME = 60 * 60 * 24;
 
 }
