@@ -333,13 +333,7 @@ Temporary Items
 
 
 logs/
-/best-msc-binbin/src/main/resources/static/
-/best-msc-common/best-msc-generator/src/main/java/com/fullsee/
-/best-msc-common/best-msc-generator/src/main/java/com/jing/msc/
-/best-msc-common/best-msc-generator/src/main/resources/mapper/
 /best-msc-cobweb/src/test/
-/best-msc-ui/cobweb-ui/package-lock.json
-/best-msc-ui/cobweb-ui-v2/package-lock.json
 filed.sql
 update.sql
 samp.*
