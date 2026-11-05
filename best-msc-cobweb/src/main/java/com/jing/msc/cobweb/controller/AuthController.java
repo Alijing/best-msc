@@ -1,18 +1,19 @@
 package com.jing.msc.cobweb.controller;
 
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import com.jing.msc.cobweb.common.R;
+import com.jing.common.core.base.R;
 import com.jing.msc.cobweb.common.UserContext;
-import com.jing.msc.cobweb.entity.dto.LoginRequest;
-import com.jing.msc.cobweb.entity.vo.LoginResponse;
-import com.jing.msc.cobweb.entity.vo.LoginUser;
+import com.jing.msc.cobweb.dto.LoginRequest;
 import com.jing.msc.cobweb.service.AuthService;
 import com.jing.msc.cobweb.service.TokenService;
+import com.jing.msc.cobweb.vo.LoginResponse;
+import com.jing.msc.cobweb.vo.LoginUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -83,7 +84,7 @@ public class AuthController {
      */
     @Operation(summary = "刷新登录态", description = "拉取当前用户的最新 roles / perms / menus / userInfo，token 不变")
     @ApiOperationSupport(order = 3)
-    @PostMapping("/auth/refresh")
+    @GetMapping("/auth/refresh")
     public R<LoginResponse> refresh() {
         LoginUser current = UserContext.requireLogin();
         log.info("[AUTH-CTRL] ▶ 刷新入口 userId={}, username={}",
@@ -96,6 +97,7 @@ public class AuthController {
         vo.setAvatar(current.getAvatar());
         vo.setRoles(current.getRoles());
         vo.setPerms(current.getPerms());
+        vo.setMenus(authService.loadMenuTree(current));
         log.info("[AUTH-CTRL] ✔ 刷新返回 userId={}, roles={}, perms={}个",
                 vo.getUserId(),
                 vo.getRoles() == null ? 0 : vo.getRoles().size(),

@@ -1,14 +1,12 @@
 package com.jing.msc.cobweb.service;
 
-import com.jing.msc.cobweb.common.BizException;
-import com.jing.msc.cobweb.entity.vo.LoginUser;
+import com.jing.common.core.exception.BizException;
+import com.jing.msc.cobweb.vo.LoginUser;
 import com.jing.msc.cobweb.util.JsonUtil;
 import com.jing.msc.cobweb.util.RedisUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Service;

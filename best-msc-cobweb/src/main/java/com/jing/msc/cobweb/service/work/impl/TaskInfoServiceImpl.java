@@ -2,7 +2,7 @@ package com.jing.msc.cobweb.service.work.impl;
 
 import cn.hutool.core.util.RandomUtil;
 import com.jing.common.core.enums.ResultEnum;
-import com.jing.common.core.exception.CustomException;
+import com.jing.common.core.exception.BizException;
 import com.jing.common.core.util.JsonUtils;
 import com.jing.msc.cobweb.entity.work.Overtime;
 import com.jing.msc.cobweb.entity.work.Project;
@@ -96,7 +96,7 @@ public class TaskInfoServiceImpl implements TaskInfoService {
         String template = "template/禅道任务文档.docx";
         InputStream is = this.getClass().getClassLoader().getResourceAsStream(template);
         if (null == is) {
-            throw new CustomException(ResultEnum.TEMPLATE_NOT_EXIST);
+            throw new BizException(ResultEnum.TEMPLATE_NOT_EXIST);
         }
 
         XWPFDocument doc = null;
@@ -144,7 +144,7 @@ public class TaskInfoServiceImpl implements TaskInfoService {
 
             write2Response(bais, "禅道任务_" + RandomUtil.randomNumbers(6) + ".docx", request, response);
         } catch (IOException e) {
-            throw new CustomException(ResultEnum.FILE_GENERATION_FAILED);
+            throw new BizException(ResultEnum.FILE_GENERATION_FAILED);
         } finally {
             IOUtils.closeQuietly(is);
             IOUtils.closeQuietly(doc);
@@ -262,7 +262,7 @@ public class TaskInfoServiceImpl implements TaskInfoService {
             wb.write(bao);
             return new ByteArrayInputStream(bao.toByteArray());
         } catch (IOException e) {
-            throw new CustomException(ResultEnum.IOException.getCode(), "加班日志表生成失败");
+            throw new BizException(ResultEnum.IOException.getCode(), "加班日志表生成失败");
         } finally {
             IOUtils.closeQuietly(is);
             IOUtils.closeQuietly(wb);
@@ -371,7 +371,7 @@ public class TaskInfoServiceImpl implements TaskInfoService {
             return taskList;
         } catch (IOException e) {
             logger.error("读取文件失败", e);
-            throw new CustomException(ResultEnum.FILE_READ_ERROR);
+            throw new BizException(ResultEnum.FILE_READ_ERROR);
         }
     }
 
@@ -379,7 +379,7 @@ public class TaskInfoServiceImpl implements TaskInfoService {
         String template = "template/禅道任务文档.docx";
         InputStream is = this.getClass().getClassLoader().getResourceAsStream(template);
         if (null == is) {
-            throw new CustomException(ResultEnum.TEMPLATE_NOT_EXIST);
+            throw new BizException(ResultEnum.TEMPLATE_NOT_EXIST);
         }
 
         XWPFDocument doc = null;
@@ -433,7 +433,7 @@ public class TaskInfoServiceImpl implements TaskInfoService {
             doc.write(bao);
             return new ByteArrayInputStream(bao.toByteArray());
         } catch (IOException e) {
-            throw new CustomException(ResultEnum.FILE_GENERATION_FAILED);
+            throw new BizException(ResultEnum.FILE_GENERATION_FAILED);
         } finally {
             IOUtils.closeQuietly(is);
             IOUtils.closeQuietly(doc);
@@ -564,7 +564,7 @@ public class TaskInfoServiceImpl implements TaskInfoService {
                 os.write(b, 0, length);
             }
         } catch (IOException e) {
-            throw new CustomException(ResultEnum.FILE_GENERATION_FAILED);
+            throw new BizException(ResultEnum.FILE_GENERATION_FAILED);
         } finally {
             IOUtils.closeQuietly(os);
             IOUtils.closeQuietly(bais);

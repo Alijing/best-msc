@@ -40,8 +40,8 @@ public class JsonConfig {
         FastJsonHttpMessageConverter converter = new FastJsonHttpMessageConverter();
         // 定义配置，设置编码方式和格式化信息
         FastJsonConfig config = new FastJsonConfig();
-        // 设置成 PrettyFormat 格式
-        config.setSerializerFeatures(SerializerFeature.PrettyFormat);
+        // PrettyFormat：格式化输出；WriteEnumUsingToString：枚举按 toString() 输出（如「未下载」）
+        config.setSerializerFeatures(SerializerFeature.PrettyFormat, SerializerFeature.WriteEnumUsingToString);
         // 处理中文乱码
         List<MediaType> mediaTypes = new ArrayList<>();
         mediaTypes.add(MediaType.APPLICATION_JSON);

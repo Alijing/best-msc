@@ -2,7 +2,7 @@ package com.jing.msc.cobweb.controller.dashboard;
 
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.jing.common.log.aspect.WebLog;
-import com.jing.msc.cobweb.common.R;
+import com.jing.common.core.base.R;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;

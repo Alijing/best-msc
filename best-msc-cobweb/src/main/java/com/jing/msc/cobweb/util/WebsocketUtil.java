@@ -1,7 +1,7 @@
 package com.jing.msc.cobweb.util;
 
 import com.jing.common.core.enums.ResultEnum;
-import com.jing.common.core.exception.CustomException;
+import com.jing.common.core.exception.BizException;
 import com.jing.common.core.util.JsonUtils;
 import com.jing.msc.cobweb.entity.socket.InfoText;
 
@@ -95,7 +95,7 @@ public class WebsocketUtil {
         try (Session s = session) {
             ONLINE_SESSION.remove(account);
         } catch (Exception e) {
-            throw new CustomException(ResultEnum.WEBSOCKET_SESSION_ERROR);
+            throw new BizException(ResultEnum.WEBSOCKET_SESSION_ERROR);
         }
     }
 

@@ -39,6 +39,8 @@ public enum ResultEnum {
 
     DATA_NOT_EXIST(false, 20022, "数据不存在"),
 
+    COLLECT_SERVER_ERROR(false, 20023, "数据采集服务器异常"),
+
     ;
 
     /**

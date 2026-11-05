@@ -1,7 +1,7 @@
 package com.jing.msc.cobweb.enums.sys;
 
 import com.jing.common.core.enums.ResultEnum;
-import com.jing.common.core.exception.CustomException;
+import com.jing.common.core.exception.BizException;
 import lombok.Getter;
 import org.apache.commons.collections4.CollectionUtils;
 
@@ -32,7 +32,7 @@ public enum RoleEnum {
                 return roleEnum.getId();
             }
         }
-        throw new CustomException(ResultEnum.ROLE_NOT_FOUND);
+        throw new BizException(ResultEnum.ROLE_NOT_FOUND);
     }
 
     public static boolean hasRoleByCode(RoleEnum target, List<String> codes) {

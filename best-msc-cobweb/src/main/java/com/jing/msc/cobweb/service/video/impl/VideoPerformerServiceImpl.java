@@ -34,7 +34,12 @@ public class VideoPerformerServiceImpl extends ServiceImpl<VideoPerformerMapper,
         if (CollectionUtils.isEmpty(list)) {
             return Collections.emptyList();
         }
-        return list.stream().map(item -> new DictNode(item.getId(), null, item.getName(), null)).collect(Collectors.toList());
+        return list.stream().map(item -> {
+            DictNode node = new DictNode();
+            node.setId(item.getId());
+            node.setName(item.getName());
+            return node;
+        }).collect(Collectors.toList());
     }
 
     @Override

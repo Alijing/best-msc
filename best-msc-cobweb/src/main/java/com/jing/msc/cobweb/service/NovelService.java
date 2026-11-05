@@ -2,12 +2,12 @@ package com.jing.msc.cobweb.service;
 
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.jing.msc.cobweb.common.R;
+import com.jing.common.core.base.R;
+import com.jing.msc.cobweb.dto.crawl.ChapterItem;
 import com.jing.msc.cobweb.entity.book.Novel;
-import com.jing.msc.cobweb.entity.vo.NovelVo;
+import com.jing.msc.cobweb.vo.NovelVo;
 
 import javax.servlet.http.HttpServletResponse;
-import java.net.MalformedURLException;
 import java.util.List;
 
 /**
@@ -37,7 +37,7 @@ public interface NovelService extends IService<Novel> {
      * @author jing
      * @date 2023/3/31 16:37
      */
-    R batchDelete(List<Long> ids);
+    R<Void> batchDelete(List<Long> ids);
 
     /**
      * 下载小说
@@ -50,32 +50,18 @@ public interface NovelService extends IService<Novel> {
     void download(Long novelId, HttpServletResponse response);
 
     /**
-     * 爬取章节
+     * 保存小说
      *
      * @param novelId 小说Id
-     * @return {@link Integer } 爬取数量
+     * @param chapters 章节列表
      */
-    Integer crawlChapter(Long novelId) throws MalformedURLException;
+    void saveNovel(Long novelId, List<ChapterItem> chapters);
 
     /**
-     * 爬取章节内容
+     * 采集单章内容
      *
-     * @param novelId 小说Id
+     * @param chapterId 章节Id
      */
-    void crawlContent(Long novelId);
-
-    /**
-     * 小说数据采集
-     *
-     * @param novelId 小说Id
-     */
-    void crawl(Long novelId);
-
-    /**
-     * 取消爬取
-     *
-     * @param novelId 小说Id
-     */
-    void cancelCrawl(Long novelId);
+    void singleContentCrawl(Long chapterId);
 
 }

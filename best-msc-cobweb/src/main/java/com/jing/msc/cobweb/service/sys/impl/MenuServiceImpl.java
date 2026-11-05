@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.jing.common.core.enums.ResultEnum;
-import com.jing.common.core.exception.CustomException;
+import com.jing.common.core.exception.BizException;
 import com.jing.common.core.util.JsonUtils;
 import com.jing.msc.cobweb.entity.sys.Menu;
 import com.jing.msc.cobweb.entity.sys.MenuName;
@@ -83,7 +83,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
             logger.info("初始化菜单成功，共{}条数据", allMenus.size());
         } catch (IOException e) {
             logger.error("读取文件异常", e);
-            throw new CustomException(ResultEnum.UNKNOWN_ERROR);
+            throw new BizException(ResultEnum.UNKNOWN_ERROR);
         }
     }
 
@@ -95,7 +95,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
             menu.setPermKey("test:test:edit");
             boolean saved = save(menu);
             if (!saved) {
-                throw new CustomException(ResultEnum.SQL_EXCEPTION);
+                throw new BizException(ResultEnum.SQL_EXCEPTION);
             }
             temp.add(menu);
             if (Objects.nonNull(it1.getChildren())) {
@@ -116,13 +116,13 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
     @Override
     public MenuUpdate detail(Long id) {
         if (Objects.isNull(id)) {
-            throw new CustomException(ResultEnum.PARAM_ERROR);
+            throw new BizException(ResultEnum.PARAM_ERROR);
         }
 
         // 查询菜单基本信息
         Menu menu = getById(id);
         if (Objects.isNull(menu)) {
-            throw new CustomException(ResultEnum.DATA_NOT_EXIST);
+            throw new BizException(ResultEnum.DATA_NOT_EXIST);
         }
 
         // 转换为 MenuUpdate 对象
@@ -195,11 +195,11 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
                 .filter(dictNode -> Objects.equals(UserUtil.getI18n().getValue(), dictNode.getId().intValue()))
                 .findFirst()
                 .map(DictNode::getName)
-                .orElseThrow(() -> new CustomException(ResultEnum.PARAM_ERROR));
+                .orElseThrow(() -> new BizException(ResultEnum.PARAM_ERROR));
         insert.setName(name);
         boolean update = save(insert);
         if (!update) {
-            throw new CustomException(ResultEnum.SQL_EXCEPTION);
+            throw new BizException(ResultEnum.SQL_EXCEPTION);
         }
         refreshMenuName(menu.getI18ns(), insert.getId());
         return true;
@@ -211,7 +211,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
         Menu update = BeanUtil.copyProperties(menu, Menu.class);
         boolean updated = updateById(update);
         if (!updated) {
-            throw new CustomException(ResultEnum.SQL_EXCEPTION);
+            throw new BizException(ResultEnum.SQL_EXCEPTION);
         }
         refreshMenuName(menu.getI18ns(), menu.getId());
         return true;
@@ -231,7 +231,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
         if (current) {
             List<String> role = UserUtil.getRole();
             if (CollectionUtils.isEmpty(role)) {
-                throw new CustomException(ResultEnum.ROLE_NOT_SET);
+                throw new BizException(ResultEnum.ROLE_NOT_SET);
             }
 
             List<Long> curMenuIds = menuIdsByRole(null, role);
@@ -282,7 +282,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
     @Transactional(rollbackFor = Exception.class, propagation = Propagation.NESTED)
     public boolean deleteMenu(List<Long> ids) {
         if (CollectionUtils.isEmpty(ids)) {
-            throw new CustomException(ResultEnum.PARAM_ERROR);
+            throw new BizException(ResultEnum.PARAM_ERROR);
         }
         return removeByIds(ids);
     }
@@ -323,7 +323,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
     @Override
     public List<Long> menuIdsByRole(List<Long> roleId, List<String> roleCode) {
         if (CollectionUtils.isEmpty(roleId) && CollectionUtils.isEmpty(roleCode)) {
-            throw new CustomException(ResultEnum.PARAM_ERROR);
+            throw new BizException(ResultEnum.PARAM_ERROR);
         }
         List<Long> permissions = baseMapper.menuIdsByRole(roleId, roleCode);
         if (CollectionUtils.isNotEmpty(permissions)) {
@@ -335,7 +335,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
     @Override
     public List<RoleMenuPerm> menuPermsByRole(List<Long> roleId, List<String> roleCode) {
         if (CollectionUtils.isEmpty(roleId) && CollectionUtils.isEmpty(roleCode)) {
-            throw new CustomException(ResultEnum.PARAM_ERROR);
+            throw new BizException(ResultEnum.PARAM_ERROR);
         }
         List<RoleMenuPerm> permissions = baseMapper.selectPermissionsByRole(roleId, roleCode, null);
         if (CollectionUtils.isEmpty(permissions)) {
@@ -347,7 +347,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
     @Override
     public List<MenuSimpleInfo> menuByRole(List<Long> roleId, List<String> roleCode, Boolean permission) {
         if (CollectionUtils.isEmpty(roleId) && CollectionUtils.isEmpty(roleCode)) {
-            throw new CustomException(ResultEnum.PARAM_ERROR);
+            throw new BizException(ResultEnum.PARAM_ERROR);
         }
 
         List<Long> curMenuIds = menuIdsByRole(roleId, roleCode);

@@ -91,10 +91,6 @@ public class WebsocketController {
         if (bean == null) {
             return;
         }
-        if ("INTERRUPTED".equals(bean.getTitle())) {
-            novelService.cancelCrawl(Long.valueOf(bean.getMessage()));
-            return;
-        }
         // 直接广播
         WebsocketUtil.sendMessageForAll(bean);
     }

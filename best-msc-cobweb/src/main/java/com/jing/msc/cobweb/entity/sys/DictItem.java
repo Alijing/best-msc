@@ -7,6 +7,7 @@ import lombok.Data;
 import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * <p>
@@ -31,6 +32,10 @@ public class DictItem implements Serializable {
     @Schema(description = "字典Id")
     @TableField("`dict_id`")
     private Long dictId;
+
+    @Schema(description = "父级字典项Id，根节点为0。列表型字典固定为0")
+    @TableField("`parent_id`")
+    private Long parentId;
 
     @NotEmpty(message = "字典项值不能为空")
     @Pattern(regexp = "^[a-zA-Z0-9_]+$", message = "字典项值只能是包含数字、字母和下划线的组合")
@@ -69,6 +74,10 @@ public class DictItem implements Serializable {
     @TableField("`logic_del`")
     @TableLogic
     private Integer logicDel;
+
+    @Schema(description = "子字典项，仅树形查询时组装")
+    @TableField(exist = false)
+    private List<DictItem> children;
 
 
 }

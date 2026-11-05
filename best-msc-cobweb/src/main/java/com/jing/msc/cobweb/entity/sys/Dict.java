@@ -40,6 +40,12 @@ public class Dict implements Serializable {
     @TableField("`type`")
     private Integer type;
 
+    @Min(value = 0, message = "字典数据结构只能是0或1")
+    @Max(value = 1, message = "字典数据结构只能是0或1")
+    @Schema(description = "数据结构，0：列表，1：树形。默认0")
+    @TableField("`structure`")
+    private Integer structure;
+
     @Schema(description = "字典描述")
     @TableField("`desc`")
     private String desc;

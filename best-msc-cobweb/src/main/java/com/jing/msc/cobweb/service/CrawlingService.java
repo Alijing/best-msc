@@ -1,8 +1,6 @@
 package com.jing.msc.cobweb.service;
 
-import com.jing.msc.cobweb.common.R;
-import com.jing.msc.cobweb.entity.NovelCrawlConfig;
-import com.jing.msc.cobweb.entity.vo.CrawlConfigOld;
+import com.jing.msc.cobweb.dto.crawl.*;
 
 /**
  * @author : jing
@@ -11,37 +9,68 @@ import com.jing.msc.cobweb.entity.vo.CrawlConfigOld;
  * @date : 2021/11/12 10:19
  * @description :
  */
-@Deprecated
 public interface CrawlingService {
     /**
-     * 通过小说Id 获取爬取配置信息
+     * 章节内容分析
      *
-     * @param novelId 小说Id
-     * @return 爬取配置信息
-     * @author jing
-     * @date 2023/3/31 10:32
+     * @param request 请求参数
+     * @return {@link AnalyzeResponse }
      */
-    NovelCrawlConfig crawlConfigByNovelId(Long novelId);
+    AnalyzeResponse analyze(AnalyzeRequest request);
 
     /**
-     * 新增或编辑小说信息
+     * 异步抓目录
      *
-     * @param config 配置信息
-     * @return ID
-     * @author jing
-     * @date 2022/4/21 15:24
+     * @param request 请求参数
+     * @return {@link TaskCreatedResponse }
      */
-    R<Boolean> saveOrUpdateConfig(CrawlConfigOld config);
+    TaskCreatedResponse crawl(CrawlRequest request);
 
     /**
-     * 通过小说Id 复制爬取配置信息
+     * 同步抓一章正文
      *
-     * @param novelId 小说Id
-     * @return j结果
-     * @author jing
-     * @date 2023/3/31 10:39
+     * @param request 请求参数
+     * @return {@link ContentResponse }
      */
-    boolean configCopy(Long novelId);
+    ContentResponse content(ContentRequest request);
+    /**
+     * 同步抓一章正文
+     *
+     * @param request 请求参数
+     * @return {@link ContentResponse }
+     */
+    ExtractResponse extract(ExtractRequest request);
 
+    /**
+     * 开始采集任务
+     *
+     * @param request 请求参数
+     * @return {@link TaskCreatedResponse }
+     */
+    TaskCreatedResponse startCrawlTask(CrawlTaskRequest request);
+
+    /**
+     * 取消采集任务
+     *
+     * @param taskId 任务ID
+     */
+    TaskDeleted removeCrawlTask(String taskId);
+
+    /**
+     * 采集任务状态
+     *
+     * @param taskId 任务ID
+     * @return {@link TaskStatusResponse }
+     */
+    TaskStatusResponse taskStatus(String taskId);
+
+    /**
+     * 获取章节列表
+     *
+     * @param taskId 任务ID
+     * @param type 类型, 1:小说, 2:其他
+     * @param targetId 目标ID
+     */
+    void taskChapters(String taskId, Integer type, Long targetId);
 
 }

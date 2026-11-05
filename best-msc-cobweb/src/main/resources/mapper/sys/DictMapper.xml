@@ -4,12 +4,14 @@
 
     <select id="selectDictItemByCode" resultType="com.jing.msc.cobweb.entity.sys.DictItem">
         SELECT di.id,
+               di.dict_id,
+               di.parent_id,
+               di.val,
                di.name,
-               di.desc,
+               di.`desc`,
                di.allow_del,
                di.allow_mdf,
                di.sort,
-               di.dict_id,
                di.logic_del
         FROM SYS_DICT_ITEM di
         WHERE di.dict_id = (SELECT d.id FROM SYS_DICT d WHERE d.code = #{dictCode})

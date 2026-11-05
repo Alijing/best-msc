@@ -6,7 +6,7 @@ import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.github.xiaoymin.knife4j.annotations.ApiSupport;
 import com.jing.common.log.aspect.WebLog;
 import com.jing.msc.cobweb.common.PageResult;
-import com.jing.msc.cobweb.common.R;
+import com.jing.common.core.base.R;
 import com.jing.msc.cobweb.controller.book.NovelController;
 import com.jing.msc.cobweb.entity.video.vo.VideoTasteQueryRet;
 import com.jing.msc.cobweb.entity.video.vo.VideoTasteUpdate;

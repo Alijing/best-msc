@@ -1,7 +1,7 @@
 package com.jing.msc.cobweb.interceptor;
 
 import com.jing.msc.cobweb.common.UserContext;
-import com.jing.msc.cobweb.entity.vo.LoginUser;
+import com.jing.msc.cobweb.vo.LoginUser;
 import com.jing.msc.cobweb.service.TokenService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

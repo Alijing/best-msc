@@ -1,9 +1,9 @@
 package com.jing.msc.cobweb.controller;
 
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import com.jing.msc.cobweb.common.R;
+import com.jing.common.core.base.R;
 import com.jing.msc.cobweb.common.UserContext;
-import com.jing.msc.cobweb.entity.vo.LoginUser;
+import com.jing.msc.cobweb.vo.LoginUser;
 import com.jing.msc.cobweb.service.TokenService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

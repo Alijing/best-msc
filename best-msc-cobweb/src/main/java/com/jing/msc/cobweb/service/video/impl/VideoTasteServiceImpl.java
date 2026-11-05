@@ -1,25 +1,20 @@
 package com.jing.msc.cobweb.service.video.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import com.alibaba.fastjson.util.ParameterizedTypeImpl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.jing.common.core.base.ApiResponse;
 import com.jing.common.core.enums.ResultEnum;
-import com.jing.common.core.exception.CustomException;
+import com.jing.common.core.exception.BizException;
+import com.jing.common.core.util.SouthInterfaceUtils;
 import com.jing.common.core.util.StringUtils;
-import com.jing.msc.cobweb.entity.crawl.dto.WebDataAction;
-import com.jing.msc.cobweb.entity.crawl.dto.WebDataCollectConf;
-import com.jing.msc.cobweb.entity.crawl.dto.WebDataExtraction;
-import com.jing.msc.cobweb.entity.dto.video.VideoPreview;
+import com.jing.msc.cobweb.dto.video.WhatsLinkRet;
 import com.jing.msc.cobweb.entity.video.TastePerformerRef;
 import com.jing.msc.cobweb.entity.video.VideoTaste;
 import com.jing.msc.cobweb.entity.video.vo.VideoTasteQueryRet;
 import com.jing.msc.cobweb.entity.video.vo.VideoTasteUpdate;
 import com.jing.msc.cobweb.mapper.video.VideoTasteMapper;
-import com.jing.msc.cobweb.service.crawl.CrawlConfigService;
 import com.jing.msc.cobweb.service.video.TastePerformerRefService;
 import com.jing.msc.cobweb.service.video.VideoTasteService;
 import org.apache.commons.collections4.CollectionUtils;
@@ -31,9 +26,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 
 import javax.annotation.Resource;
-import java.lang.reflect.ParameterizedType;
-import java.lang.reflect.Type;
-import java.util.*;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -48,9 +44,6 @@ import java.util.stream.Collectors;
 public class VideoTasteServiceImpl extends ServiceImpl<VideoTasteMapper, VideoTaste> implements VideoTasteService {
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
-
-    @Resource(name = "crawlConfigService")
-    private CrawlConfigService crawlService;
 
     @Resource(name = "tastePerformerRefService")
     private TastePerformerRefService refService;
@@ -73,6 +66,10 @@ public class VideoTasteServiceImpl extends ServiceImpl<VideoTasteMapper, VideoTa
         video.setNumber(video.getNumber().toUpperCase(Locale.ROOT));
         VideoTaste taste = BeanUtil.copyProperties(video, VideoTaste.class, "performer");
 
+        int indexOf = taste.getMagnetUri().indexOf("&");
+        String magnetUri = indexOf == -1 ? taste.getMagnetUri() : taste.getMagnetUri().substring(0, indexOf);
+        taste.setMagnetUri(magnetUri);
+
         boolean update;
         if (Objects.nonNull(video.getId())) {
             update = updateById(taste);
@@ -80,7 +77,7 @@ public class VideoTasteServiceImpl extends ServiceImpl<VideoTasteMapper, VideoTa
             update = save(taste);
         }
         if (!update) {
-            throw new CustomException(ResultEnum.SQL_EXCEPTION);
+            throw new BizException(ResultEnum.SQL_EXCEPTION);
         }
         return refService.batchSave(taste.getId(), video.getPerformer());
     }
@@ -90,7 +87,7 @@ public class VideoTasteServiceImpl extends ServiceImpl<VideoTasteMapper, VideoTa
         Assert.notNull(id, "ID不能为空");
         VideoTaste byId = getById(id);
         if (Objects.isNull(byId)) {
-            throw new CustomException(ResultEnum.DATA_NOT_EXIST);
+            throw new BizException(ResultEnum.DATA_NOT_EXIST);
         }
         VideoTasteUpdate tasteUpdate = BeanUtil.copyProperties(byId, VideoTasteUpdate.class, "status");
         tasteUpdate.setStatus(byId.getStatus().getValue());
@@ -125,46 +122,30 @@ public class VideoTasteServiceImpl extends ServiceImpl<VideoTasteMapper, VideoTa
         Assert.notNull(video, "视频不存在");
 
         if (Objects.isNull(video.getMagnetUri())) {
-            throw new CustomException(ResultEnum.PARAM_ERROR.getCode(), "请上传BT链接或下载口令");
+            throw new BizException(ResultEnum.PARAM_ERROR.getCode(), "请上传BT链接或下载口令");
         }
 
         if (CollectionUtils.isNotEmpty(video.getPreviewImg())) {
             return video.getPreviewImg();
         }
 
-        WebDataCollectConf collectConf = getWebDataCollectConf(video);
+        WhatsLinkRet resp = SouthInterfaceUtils.sendHttpGet("https://whatslink.info/api/v1/link?url=" + video.getMagnetUri(),
+                null, WhatsLinkRet.class);
+        logger.info("whats link resp: {}", resp);
 
-        ParameterizedType inner = new ParameterizedTypeImpl(new Type[]{VideoPreview.class}, null, ApiResponse.class);
-        VideoPreview videoPreview = crawlService.crawl("/api/video/preview", collectConf, inner);
-        if (Objects.isNull(videoPreview)) {
-            return Collections.emptyList();
+        if (Objects.nonNull(resp) && CollectionUtils.isNotEmpty(resp.getScreenshots())) {
+
+            List<String> collect = resp.getScreenshots()
+                    .stream()
+                    .map(WhatsLinkRet.Screenshot::getScreenshot)
+                    .filter(StringUtils::isNotBlank)
+                    .collect(Collectors.toList());
+            video.setPreviewImg(collect);
+            updateById(video);
+            return collect;
         }
 
-        List<String> collect = videoPreview.getVideoPreview()
-                .stream()
-                .map(VideoPreview.VideoPreviewImage::getImageUrls)
-                .filter(StringUtils::isNotBlank)
-                .collect(Collectors.toList());
-        video.setPreviewImg(collect);
-        updateById(video);
-        return collect;
-    }
-
-    private static @javax.validation.constraints.NotNull WebDataCollectConf getWebDataCollectConf(VideoTaste video) {
-        WebDataCollectConf collectConf = new WebDataCollectConf();
-        collectConf.setDataField("videoPreview");
-
-        WebDataAction fillAction = new WebDataAction("fill", ".magnet-input", video.getMagnetUri());
-        WebDataAction clickAction = new WebDataAction("click", ".preview-button", null);
-        collectConf.setActions(Arrays.asList(fillAction, clickAction));
-
-        WebDataExtraction extraction = new WebDataExtraction();
-        extraction.setField("imageUrls");
-        extraction.setMethod("attribute");
-        extraction.setSelector(".thumb-item img");
-        extraction.setAttribute("src");
-        collectConf.setDataExtraction(Collections.singletonList(extraction));
-        return collectConf;
+        return Collections.emptyList();
     }
 
 }

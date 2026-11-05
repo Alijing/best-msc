@@ -1,5 +1,11 @@
 package com.jing.msc.cobweb.entity;
 
+import com.baomidou.mybatisplus.annotation.TableName;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 /**
  * @author : jing
  * @projectName : magic
@@ -7,6 +13,11 @@ package com.jing.msc.cobweb.entity;
  * @date : 2021/11/12 14:50
  * @description :
  */
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Schema(description = "小说内容实体类")
+@TableName(value = "NOVEL_CONTENT")
 public class NovelContent {
     /**
      * 主键Id
@@ -29,51 +40,10 @@ public class NovelContent {
      */
     private String modifyTime;
 
-    public NovelContent() {
-    }
 
     public NovelContent(Long chapterId, String content) {
         this.chapterId = chapterId;
         this.content = content;
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Long getChapterId() {
-        return chapterId;
-    }
-
-    public void setChapterId(Long chapterId) {
-        this.chapterId = chapterId;
-    }
-
-    public String getContent() {
-        return content;
-    }
-
-    public void setContent(String content) {
-        this.content = content;
-    }
-
-    public String getCreateTime() {
-        return createTime;
-    }
-
-    public void setCreateTime(String createTime) {
-        this.createTime = createTime;
-    }
-
-    public String getModifyTime() {
-        return modifyTime;
-    }
-
-    public void setModifyTime(String modifyTime) {
-        this.modifyTime = modifyTime;
-    }
 }

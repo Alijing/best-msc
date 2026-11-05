@@ -3,7 +3,7 @@ package com.jing.msc.cobweb.controller.sys;
 
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.github.xiaoymin.knife4j.annotations.ApiSupport;
-import com.jing.msc.cobweb.common.R;
+import com.jing.common.core.base.R;
 import com.jing.common.log.aspect.WebLog;
 import com.jing.msc.cobweb.entity.sys.vo.*;
 import com.jing.msc.cobweb.service.sys.MenuService;

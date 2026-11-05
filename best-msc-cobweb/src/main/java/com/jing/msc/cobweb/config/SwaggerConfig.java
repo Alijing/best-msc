@@ -1,4 +1,4 @@
-package com.jing.msc.binbin.config;
+package com.jing.msc.cobweb.config;
 
 import com.jing.msc.cobweb.config.SwaggerProperties;
 import io.swagger.v3.oas.models.OpenAPI;

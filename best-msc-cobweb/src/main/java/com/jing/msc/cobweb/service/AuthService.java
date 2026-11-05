@@ -1,13 +1,13 @@
 package com.jing.msc.cobweb.service;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.jing.msc.cobweb.common.BizException;
-import com.jing.msc.cobweb.entity.dto.LoginRequest;
+import com.jing.common.core.exception.BizException;
+import com.jing.msc.cobweb.dto.LoginRequest;
 import com.jing.msc.cobweb.entity.sys.Role;
 import com.jing.msc.cobweb.entity.sys.Spider;
 import com.jing.msc.cobweb.entity.sys.vo.MenuNode;
-import com.jing.msc.cobweb.entity.vo.LoginResponse;
-import com.jing.msc.cobweb.entity.vo.LoginUser;
+import com.jing.msc.cobweb.vo.LoginResponse;
+import com.jing.msc.cobweb.vo.LoginUser;
 import com.jing.msc.cobweb.enums.sys.I18nEnum;
 import com.jing.msc.cobweb.mapper.sys.SpiderMapper;
 import com.jing.msc.cobweb.service.sys.MenuService;
@@ -271,7 +271,7 @@ public class AuthService {
     /**
      * 加载菜单树
      */
-    private List<MenuNode> loadMenuTree(LoginUser loginUser) {
+    public List<MenuNode> loadMenuTree(LoginUser loginUser) {
         if (loginUser.getUserId() == null) {
             return new ArrayList<>();
         }

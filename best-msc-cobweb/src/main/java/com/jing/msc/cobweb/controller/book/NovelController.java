@@ -4,10 +4,10 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.github.xiaoymin.knife4j.annotations.ApiSupport;
 import com.jing.common.log.aspect.WebLog;
-import com.jing.msc.cobweb.common.R;
+import com.jing.common.core.base.R;
 import com.jing.msc.cobweb.entity.NovelChapter;
 import com.jing.msc.cobweb.entity.book.Novel;
-import com.jing.msc.cobweb.entity.vo.NovelVo;
+import com.jing.msc.cobweb.vo.NovelVo;
 import com.jing.msc.cobweb.service.NovelChapterService;
 import com.jing.msc.cobweb.service.NovelService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -47,8 +47,8 @@ public class NovelController {
     @ApiOperationSupport(author = "Jing", order = 1)
     @GetMapping("/list")
     public R novels(@RequestParam(value = "name", required = false) String name,
-                   @RequestParam(value = "pageIndex") Integer current,
-                   @RequestParam(value = "pageSize") Integer size) {
+                    @RequestParam(value = "pageIndex") Integer current,
+                    @RequestParam(value = "pageSize") Integer size) {
         NovelVo novelVo = new NovelVo();
         if (null != name) {
             novelVo.setName(name);
@@ -95,10 +95,15 @@ public class NovelController {
     }
 
     @GetMapping("chapter/size/{novelId}")
-    public R chapterSize(@PathVariable("novelId") Long novelId) {
+    public R<Long> chapterSize(@PathVariable("novelId") Long novelId) {
         QueryWrapper<NovelChapter> wrapper = new QueryWrapper<>();
         wrapper.eq("novel_id", novelId);
         return R.ok(chapterService.count(wrapper));
+    }
+
+    @GetMapping("dict")
+    public R<List<Novel>> dict() {
+        return R.ok(novelService.list());
     }
 
 }

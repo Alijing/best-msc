@@ -1,10 +1,10 @@
 package com.jing.msc.cobweb.util;
 
 import com.jing.common.core.enums.ResultEnum;
-import com.jing.common.core.exception.CustomException;
+import com.jing.common.core.exception.BizException;
 import com.jing.msc.cobweb.common.UserContext;
-import com.jing.msc.cobweb.entity.vo.LoginUser;
 import com.jing.msc.cobweb.enums.sys.I18nEnum;
+import com.jing.msc.cobweb.vo.LoginUser;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,7 +27,7 @@ public class UserUtil {
     public static LoginUser getUserInfo() {
         LoginUser user = UserContext.get();
         if (user == null) {
-            throw new CustomException(ResultEnum.UN_Login);
+            throw new BizException(ResultEnum.UN_Login);
         }
         return user;
     }

@@ -20,13 +20,16 @@ public class DictNode {
     @Schema(description = "字典项Id")
     private Long id;
 
-    @Schema(description = "字典项父级Id")
+    @Schema(description = "字典项父级Id，根节点为0")
     private Long parentId;
 
     @Schema(description = "字典项值")
+    private String val;
+
+    @Schema(description = "字典项名称")
     private String name;
 
-    @Schema(description = "字典项子节点")
+    @Schema(description = "字典项子节点，叶子节点为空")
     private List<DictNode> children;
 
 }

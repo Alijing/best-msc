@@ -3,12 +3,15 @@ package com.jing.msc.cobweb.controller.sys;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.jing.common.core.enums.ResultEnum;
+import com.jing.common.core.exception.BizException;
 import com.jing.common.core.util.StringUtils;
 import com.jing.common.log.aspect.WebLog;
 import com.jing.msc.cobweb.common.PageResult;
-import com.jing.msc.cobweb.common.R;
+import com.jing.common.core.base.R;
 import com.jing.msc.cobweb.entity.sys.Dict;
 import com.jing.msc.cobweb.entity.sys.DictItem;
+import com.jing.msc.cobweb.entity.sys.vo.DictData;
 import com.jing.msc.cobweb.service.sys.DictItemService;
 import com.jing.msc.cobweb.service.sys.DictService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -151,7 +154,9 @@ public class DictController {
             @RequestBody(required = false) DictItem dict) {
         LambdaQueryWrapper<DictItem> queryWrapper = new LambdaQueryWrapper<>();
         if (dict != null) {
-            queryWrapper.like(StringUtils.isNotBlank(dict.getVal()), DictItem::getVal, dict.getVal())
+            queryWrapper.eq(dict.getDictId() != null, DictItem::getDictId, dict.getDictId())
+                    .eq(dict.getParentId() != null, DictItem::getParentId, dict.getParentId())
+                    .like(StringUtils.isNotBlank(dict.getVal()), DictItem::getVal, dict.getVal())
                     .like(StringUtils.isNotBlank(dict.getName()), DictItem::getName, dict.getName())
                     .like(StringUtils.isNotBlank(dict.getDesc()), DictItem::getDesc, dict.getDesc());
         }
@@ -160,6 +165,33 @@ public class DictController {
         Page<DictItem> page = new Page<>(current, size);
         page = dictItemService.page(page, queryWrapper);
         return R.ok(PageResult.of(page));
+    }
+
+    /**
+     * 查询字典项树。列表型字典的字典项全部作为根节点返回。
+     */
+    @WebLog(description = "字典项树")
+    @Operation(summary = "字典项树")
+    @GetMapping("/item/tree")
+    public R<List<DictItem>> itemTree(@RequestParam(value = "dictId", required = false) Long dictId,
+                                      @RequestParam(value = "code", required = false) String code) {
+        if (dictId == null && StringUtils.isBlank(code)) {
+            throw new BizException(ResultEnum.PARAM_ERROR.getCode(), "字典Id或编码不能为空");
+        }
+        if (dictId != null) {
+            return R.ok(dictService.getDictItemTree(dictId));
+        }
+        return R.ok(dictService.getDictItemTree(code));
+    }
+
+    /**
+     * 按编码获取字典数据。列表型返回扁平字典项，树形返回嵌套字典项。
+     */
+    @WebLog(description = "按编码获取字典数据")
+    @Operation(summary = "按编码获取字典数据")
+    @GetMapping("/data/{code}")
+    public R<DictData> data(@PathVariable("code") String code) {
+        return R.ok(dictService.getDictData(code));
     }
 
     /**

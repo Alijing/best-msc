@@ -1,6 +1,8 @@
 package com.jing.msc.cobweb.common;
 
-import com.jing.msc.cobweb.entity.vo.LoginUser;
+import com.jing.common.core.base.R;
+import com.jing.common.core.exception.BizException;
+import com.jing.msc.cobweb.vo.LoginUser;
 
 /**
  * 当前登录用户上下文（基于 {@link ThreadLocal}）
@@ -114,8 +116,7 @@ public final class UserContext {
     public static LoginUser requireLogin() {
         LoginUser user = get();
         if (user == null) {
-            throw new com.jing.msc.cobweb.common.BizException(
-                    com.jing.msc.cobweb.common.R.CODE_UNAUTHORIZED, "未登录或登录已失效");
+            throw new BizException(R.CODE_UNAUTHORIZED, "未登录或登录已失效");
         }
         return user;
     }

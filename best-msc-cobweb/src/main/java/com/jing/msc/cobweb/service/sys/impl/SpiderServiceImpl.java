@@ -7,7 +7,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.jing.common.core.enums.ResultEnum;
-import com.jing.common.core.exception.CustomException;
+import com.jing.common.core.exception.BizException;
 import com.jing.msc.cobweb.entity.sys.*;
 import com.jing.msc.cobweb.entity.sys.vo.SpiderInfo;
 import com.jing.msc.cobweb.entity.sys.vo.SpiderQueryParam;
@@ -131,7 +131,7 @@ public class SpiderServiceImpl extends ServiceImpl<SpiderMapper, Spider> impleme
 
         boolean update = saveOrUpdate(spider);
         if (!update) {
-            throw new CustomException(ResultEnum.SQL_EXCEPTION);
+            throw new BizException(ResultEnum.SQL_EXCEPTION);
         }
         refreshRelation(spider.getId(), null, target);
         return true;
@@ -143,7 +143,7 @@ public class SpiderServiceImpl extends ServiceImpl<SpiderMapper, Spider> impleme
         Assert.isTrue(UserUtil.hasRole("ADMIN"), "【管理员】权限才能删除");
         boolean removed = removeByIds(ids);
         if (!removed) {
-            throw new CustomException(ResultEnum.SQL_EXCEPTION);
+            throw new BizException(ResultEnum.SQL_EXCEPTION);
         }
         refreshRelation(null, ids, null);
         return true;
@@ -171,7 +171,7 @@ public class SpiderServiceImpl extends ServiceImpl<SpiderMapper, Spider> impleme
                     .collect(Collectors.toList());
             boolean insert = SqlHelper.retBool(baseMapper.insertSpiderRoleRef(collect));
             if (!insert) {
-                throw new CustomException(ResultEnum.SQL_EXCEPTION);
+                throw new BizException(ResultEnum.SQL_EXCEPTION);
             }
         }
 
@@ -181,7 +181,7 @@ public class SpiderServiceImpl extends ServiceImpl<SpiderMapper, Spider> impleme
                     .collect(Collectors.toList());
             boolean insert = SqlHelper.retBool(baseMapper.insertSpiderDepartmentRef(collect));
             if (!insert) {
-                throw new CustomException(ResultEnum.SQL_EXCEPTION);
+                throw new BizException(ResultEnum.SQL_EXCEPTION);
             }
         }
 

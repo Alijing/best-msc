@@ -2,7 +2,7 @@ package com.jing.msc.cobweb.util;
 
 import cn.hutool.core.date.DateUtil;
 import com.jing.common.core.enums.ResultEnum;
-import com.jing.common.core.exception.CustomException;
+import com.jing.common.core.exception.BizException;
 import com.jing.common.core.util.PropertyUtils;
 import com.jing.common.core.util.ReflectUtils;
 import com.jing.common.core.util.StringUtils;
@@ -136,7 +136,7 @@ public class PoiUtils {
         } else if ("xlsx".equals(fileType)) {
             wb = new XSSFWorkbook(stream);
         } else {
-            throw new CustomException(ResultEnum.FILE_READ_ERROR.getCode(), "您导入的Excel格式不正确");
+            throw new BizException(ResultEnum.FILE_READ_ERROR.getCode(), "您导入的Excel格式不正确");
         }
         Sheet sheet1 = wb.getSheetAt(sheetAt);
         List<String> titles = new ArrayList<>();

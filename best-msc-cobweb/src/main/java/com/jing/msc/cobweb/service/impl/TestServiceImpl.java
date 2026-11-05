@@ -5,7 +5,7 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.jing.common.core.enums.ResultEnum;
-import com.jing.common.core.exception.CustomException;
+import com.jing.common.core.exception.BizException;
 import com.jing.msc.cobweb.entity.test.ResGroup;
 import com.jing.msc.cobweb.listener.ResGroupReadListener;
 import com.jing.msc.cobweb.service.TestService;
@@ -34,7 +34,7 @@ public class TestServiceImpl implements TestService {
             logger.info("--------- type : {} ", type);
             EasyExcel.read(file.getInputStream(), ResGroup.class, new ResGroupReadListener(this)).sheet().doRead();
         } catch (IOException e) {
-            throw new CustomException(ResultEnum.IOException);
+            throw new BizException(ResultEnum.IOException);
         }
     }
 

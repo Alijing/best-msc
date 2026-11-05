@@ -1,18 +1,20 @@
 package com.jing.msc.cobweb.exception;
 
-import com.jing.msc.cobweb.common.R;
+import com.jing.common.core.exception.BizException;
+import com.jing.common.core.base.R;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.jdbc.BadSqlGrammarException;
+import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
@@ -27,12 +29,12 @@ import java.util.stream.Collectors;
  * <p>
  * 处理范围：
  * <ul>
- *   <li>{@link com.jing.msc.cobweb.common.BizException}           业务异常</li>
+ *   <li>{@link BizException}           业务异常</li>
  *   <li>{@link MethodArgumentNotValidException}    @Valid 校验失败（@RequestBody）</li>
- *   <li>{@link org.springframework.validation.BindException}       表单绑定校验失败</li>
+ *   <li>{@link BindException}       表单绑定校验失败</li>
  *   <li>{@link MissingServletRequestParameterException}            缺少必填参数</li>
  *   <li>{@link MethodArgumentTypeMismatchException}                参数类型错误</li>
- *   <li>{@link org.springframework.web.HttpMessageNotReadableException} 请求体格式错误</li>
+ *   <li>{@link HttpMessageNotReadableException} 请求体格式错误</li>
  *   <li>{@link Exception}                                         其他未捕获异常（兜底）</li>
  * </ul>
  *
@@ -47,8 +49,8 @@ public class GlobalExceptionHandler {
     /**
      * 业务异常：由 Service / Controller 主动抛出的可预期错误
      */
-    @ExceptionHandler(com.jing.msc.cobweb.common.BizException.class)
-    public R<Object> handleBizException(com.jing.msc.cobweb.common.BizException e) {
+    @ExceptionHandler(BizException.class)
+    public R<Object> handleBizException(BizException e) {
         log.warn("业务异常：code={}, msg={}", e.getCode(), e.getMessage());
         return R.fail(e.getCode(), e.getMessage());
     }
@@ -68,8 +70,8 @@ public class GlobalExceptionHandler {
     /**
      * 表单绑定 / @ModelAttribute 校验失败
      */
-    @ExceptionHandler(org.springframework.validation.BindException.class)
-    public R<Object> handleBindException(org.springframework.validation.BindException e) {
+    @ExceptionHandler(BindException.class)
+    public R<Object> handleBindException(BindException e) {
         String msg = extractFieldErrorMessage(e.getBindingResult().getFieldErrors());
         log.warn("表单校验失败：{}", msg);
         return R.fail(R.CODE_BAD_REQUEST, msg);
@@ -98,8 +100,8 @@ public class GlobalExceptionHandler {
     /**
      * 请求体格式错误（JSON 解析失败、请求体为空等）
      */
-    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
-    public R<Object> handleHttpMessageNotReadableException(org.springframework.http.converter.HttpMessageNotReadableException e) {
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public R<Object> handleHttpMessageNotReadableException(HttpMessageNotReadableException e) {
         log.warn("请求体解析失败：{}", e.getMessage());
         return R.fail(R.CODE_BAD_REQUEST, "请求体格式错误");
     }
