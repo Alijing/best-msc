@@ -1,43 +1,103 @@
-# 微服务相关的学习记录
+# BestMSC
 
-```java
-import com.*;
+个人业务后台服务（CobWeb），基于 Spring Boot 的多模块 Maven 项目。当前以单体应用为主，提供系统管理、小说爬取、视频资料、加班任务等能力。
+
+## 技术栈
+
+| 类别 | 选型 |
+|------|------|
+| 基础框架 | Spring Boot `2.5.0`、Java `8` |
+| 持久层 | MyBatis-Plus、Druid、MySQL |
+| 缓存 | Redis |
+| 接口文档 | Knife4j / OpenAPI 3 |
+| 其他 | JWT、WebSocket、Jsoup、EasyExcel、Hutool |
+
+## 模块结构
+
+```text
+best-msc
+├── best-msc-common          # 公共能力
+│   ├── best-msc-core        # 统一响应 R、业务异常、通用工具
+│   └── best-msc-log         # 日志相关
+└── best-msc-cobweb          # 主业务服务（端口 8135）
 ```
 
-## Git 贡献提交规范
+## 功能概览
 
-- `feat` 新功能
-- `fix` 修补 bug
-- `docs` 文档
-- `style` 格式、样式(不影响代码运行的变动)
-- `refactor` 重构(即不是新增功能，也不是修改 BUG 的代码)
-- `perf` 优化相关，比如提升性能、体验
-- `test` 添加测试
-- `build` 编译相关的修改，对项目构建或者依赖的改动
-- `ci` 持续集成修改
-- `chore` 构建过程或辅助工具的变动
-- `revert` 回滚到上一个版本
-- `workflow` 工作流改进
-- `mod` 不确定分类的修改
-- `wip` 开发中
-- `types` 类型
+- **认证授权**：登录 / 登出、Token、菜单与角色权限
+- **系统管理**：部门、字典、菜单、角色、爬虫配置账号
+- **小说爬取**：分析目录、提取正文、创建与查询爬取任务
+- **视频资料**：演员、片单/口味相关管理
+- **工作台**：仪表盘、加班与任务信息
+- **实时能力**：WebSocket 推送
 
-```json
-{
-  "baseSelector": ".Readarea",
-  "fields": null,
-  "mode": 0,
-  "name": "CONTENT_1694292033679777796",
-  "url": "https://www.9efbb3.cfd/book/19277/1.html"
-}
+## 快速开始
+
+### 环境要求
+
+- JDK 8+
+- Maven 3.6+
+- MySQL 8.x
+- Redis
+
+### 配置
+
+编辑 `best-msc-cobweb/src/main/resources/application.yml`：
+
+- `spring.datasource.*`：数据库连接
+- `spring.redis.*`：Redis 连接
+- `best-msc-py.url`：可选，Python 辅助服务地址
+- `best_msc_collect.url`：可选，采集服务地址
+
+### 启动
+
+```bash
+# 根目录编译
+mvn clean install -DskipTests
+
+# 启动 cobweb
+mvn -pl best-msc-cobweb spring-boot:run
 ```
 
+或直接运行启动类：
 
-编写视频（video）模块下，演员（performer）模块提示词，菜单地址是：/video/performer。
-演员（performer）信息有，演员Id(id)，演员姓名(name)，英文名(enUsName)，出生日期(birthday)，身高(height)，胸围(bust)
-，腰围(waistSize)，臀围(hipCircumference)，罩杯(cupSize)，爱好(hobby)，备注(remark)。
-该模块有列表展示、查询、查询参数重置，新增，编辑、删除功能。
-查询参数有：演员姓名(name)。
+`com.jing.msc.cobweb.CobwebApp8135`
 
+服务默认端口：`8135`
 
+### 接口文档
 
+启动后访问：
+
+- Knife4j：`http://localhost:8135/doc.html`
+- Swagger UI：`http://localhost:8135/swagger-ui.html`
+
+## Git 提交规范
+
+提交信息使用 Conventional Commits，**描述部分使用中文**，例如：
+
+```text
+feat(cobweb): 完善系统字典管理功能
+fix(auth): 修复 Token 过期后未正确返回的问题
+refactor(crawl): 重构爬虫任务流程
+```
+
+常用类型：
+
+| 类型 | 说明 |
+|------|------|
+| `feat` | 新功能 |
+| `fix` | 缺陷修复 |
+| `docs` | 文档 |
+| `style` | 格式调整（不影响逻辑） |
+| `refactor` | 重构 |
+| `perf` | 性能优化 |
+| `test` | 测试 |
+| `build` | 构建 / 依赖 |
+| `ci` | 持续集成 |
+| `chore` | 杂项维护 |
+| `revert` | 回滚 |
+
+## 版本
+
+当前版本：`0.0.0.1-alpha`
