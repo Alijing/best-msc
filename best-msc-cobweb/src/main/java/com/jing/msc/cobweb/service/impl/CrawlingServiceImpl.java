@@ -1,77 +1,85 @@
 package com.jing.msc.cobweb.service.impl;
 
-import com.alibaba.fastjson.util.ParameterizedTypeImpl;
+import com.alibaba.fastjson2.util.ParameterizedTypeImpl;
 import com.jing.common.core.base.R;
 import com.jing.common.core.enums.ResultEnum;
 import com.jing.common.core.exception.BizException;
-import com.jing.common.core.util.SouthInterfaceUtils;
+import com.jing.common.core.util.JsonUtils;
 import com.jing.msc.cobweb.dto.crawl.*;
 import com.jing.msc.cobweb.service.CrawlingService;
-import com.jing.msc.cobweb.service.NovelService;
+import com.jing.msc.cobweb.service.book.NovelService;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.util.Assert;
 import org.springframework.util.CollectionUtils;
+import org.springframework.web.client.RestClient;
 
-import javax.annotation.Resource;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.Semaphore;
 
 /**
- * @author : jing
- * @projectName : magic
- * @packageName : com.jing.magic.service.impl
- * @date : 2021/11/12 10:19
- * @description :
+ * 采集服务：RestClient 调下游 + 虚拟线程并行补正文
  */
 @Service("crawlingService")
 public class CrawlingServiceImpl implements CrawlingService {
 
+    private static final int CONTENT_PARALLELISM = 8;
+
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
-    @Value("${best_msc_collect.url:''}")
-    private String bestMscCollectUrl;
+    private final RestClient collectRestClient;
+    private final NovelService novelService;
 
-    @Resource(name = "novelService")
-    private NovelService novelService;
+    public CrawlingServiceImpl(@Qualifier("collectRestClient") RestClient collectRestClient,
+                               @Lazy NovelService novelService) {
+        this.collectRestClient = collectRestClient;
+        this.novelService = novelService;
+    }
 
     @Override
     public AnalyzeResponse analyze(AnalyzeRequest request) {
         Assert.notNull(request, "请求参数不能为空");
-        Assert.notNull(request.getUrl(), "URL不能为空");
+        Assert.hasText(request.url(), "URL不能为空");
         return sendHttpPost("analyze", AnalyzeResponse.class, request);
     }
 
     @Override
     public TaskCreatedResponse crawl(CrawlRequest request) {
         Assert.notNull(request, "请求参数不能为空");
-        Assert.notNull(request.getUrl(), "URL不能为空");
+        Assert.hasText(request.url(), "URL不能为空");
         return sendHttpPost("crawl", TaskCreatedResponse.class, request);
     }
 
     @Override
     public ContentResponse content(ContentRequest request) {
         Assert.notNull(request, "请求参数不能为空");
-        Assert.notNull(request.getUrl(), "URL不能为空");
+        Assert.hasText(request.url(), "URL不能为空");
         return sendHttpPost("content", ContentResponse.class, request);
     }
 
     @Override
     public ExtractResponse extract(ExtractRequest request) {
         Assert.notNull(request, "请求参数不能为空");
-        Assert.notNull(request.getUrl(), "URL不能为空");
+        Assert.hasText(request.url(), "URL不能为空");
         return sendHttpPost("extract", ExtractResponse.class, request);
     }
 
     @Override
     public TaskCreatedResponse startCrawlTask(CrawlTaskRequest request) {
         Assert.notNull(request, "请求参数不能为空");
-        Assert.notNull(request.getUrl(), "URL不能为空");
+        Assert.hasText(request.url(), "URL不能为空");
         return sendHttpPost("novel", TaskCreatedResponse.class, request);
     }
 
@@ -96,7 +104,8 @@ public class CrawlingServiceImpl implements CrawlingService {
 
         int offset = 0;
         int limit = 20;
-        boolean withContent = true;
+        // 先拉目录，正文用虚拟线程并行补齐
+        boolean withContent = false;
         List<ChapterItem> chapters = new ArrayList<>();
         while (true) {
             TaskChaptersResponse chaptersResp = sendHttpGet("/tasks/" + taskId + "/chapters?offset=" + offset +
@@ -114,46 +123,108 @@ public class CrawlingServiceImpl implements CrawlingService {
             return;
         }
 
+        fillChapterContentsParallel(chapters);
+
         if (1 == type) {
             Assert.notNull(targetId, "目标ID不能为空");
             novelService.saveNovel(targetId, chapters);
         }
-
     }
 
-    private <T> T sendHttpPost(String url, Type type, Object request) {
-        ParameterizedType inner = new ParameterizedTypeImpl(new Type[]{type}, null, R.class);
-        R<T> resp = SouthInterfaceUtils.sendHttpPostWithJson(bestMscCollectUrl + "/api/" + url,
-                null, request, inner);
-        return handleResponse(resp);
+    /**
+     * 虚拟线程并行抓取缺失正文，信号量限制并发，避免打爆下游与本地连接池
+     */
+    private void fillChapterContentsParallel(List<ChapterItem> chapters) {
+        List<ChapterItem> needFill = chapters.stream()
+                .filter(ch -> ch != null && StringUtils.isNotBlank(ch.getUrl()) && StringUtils.isBlank(ch.getContent()))
+                .toList();
+        if (needFill.isEmpty()) {
+            return;
+        }
+        Semaphore limiter = new Semaphore(CONTENT_PARALLELISM);
+        try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            List<Future<?>> futures = new ArrayList<>(needFill.size());
+            for (ChapterItem chapter : needFill) {
+                futures.add(executor.submit(() -> {
+                    limiter.acquireUninterruptibly();
+                    try {
+                        ContentRequest request = new ContentRequest(
+                                chapter.getUrl(), null, true, 20, false, true);
+                        ContentResponse resp = content(request);
+                        if (resp == null) {
+                            chapter.setContentError("采集返回空");
+                            return;
+                        }
+                        chapter.setContent(resp.content());
+                        chapter.setContentPages(resp.pagesCrawled());
+                        chapter.setContentError(resp.error());
+                    } catch (Exception e) {
+                        logger.error("并行抓取章节正文失败 url={}", chapter.getUrl(), e);
+                        chapter.setContentError(e.getMessage());
+                    } finally {
+                        limiter.release();
+                    }
+                }));
+            }
+            for (Future<?> future : futures) {
+                try {
+                    future.get();
+                } catch (Exception e) {
+                    logger.error("等待章节正文任务失败", e);
+                }
+            }
+        }
     }
 
-    private <T> T sendHttpGet(String url, Type type) {
-        ParameterizedType inner = new ParameterizedTypeImpl(new Type[]{type}, null, R.class);
-        R<T> resp = SouthInterfaceUtils.sendHttpGet(bestMscCollectUrl + "/api/" + url,
-                null, inner);
-        return handleResponse(resp);
+    private <T> T sendHttpPost(String path, Type type, Object request) {
+        String body = collectRestClient.post()
+                .uri("/api/{path}", path)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(request)
+                .retrieve()
+                .body(String.class);
+        return handleResponse(parseR(body, type));
     }
 
-    private <T> T sendHttpDelete(String url, Type type) {
-        ParameterizedType inner = new ParameterizedTypeImpl(new Type[]{type}, null, R.class);
-        R<T> resp = SouthInterfaceUtils.sendHttpDelete(bestMscCollectUrl + "/api/" + url, null, null, inner);
-        return handleResponse(resp);
+    private <T> T sendHttpGet(String path, Type type) {
+        String body = collectRestClient.get()
+                .uri("/api{path}", path.startsWith("/") ? path : "/" + path)
+                .retrieve()
+                .body(String.class);
+        return handleResponse(parseR(body, type));
+    }
+
+    private <T> T sendHttpDelete(String path, Type type) {
+        String body = collectRestClient.delete()
+                .uri("/api{path}", path.startsWith("/") ? path : "/" + path)
+                .retrieve()
+                .body(String.class);
+        return handleResponse(parseR(body, type));
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T> R<T> parseR(String body, Type dataType) {
+        if (body == null || body.isBlank()) {
+            return null;
+        }
+        ParameterizedType inner = new ParameterizedTypeImpl(new Type[]{dataType}, null, R.class);
+        return (R<T>) JsonUtils.toBean(body, inner, null);
     }
 
     private <T> T handleResponse(R<T> resp) {
-        logger.debug("analyze resp: {}", resp);
+        logger.debug("collect resp: {}", resp);
 
+        if (resp == null) {
+            throw new BizException(ResultEnum.COLLECT_SERVER_ERROR);
+        }
         if (!resp.isSuccess()) {
             logger.error("collect server error: {}", resp.getMsg());
             throw new BizException(ResultEnum.COLLECT_SERVER_ERROR);
         }
-
         if (Objects.isNull(resp.getData())) {
             logger.error("collect server return null data");
             throw new BizException(ResultEnum.DATA_NOT_EXIST);
         }
         return resp.getData();
     }
-
 }

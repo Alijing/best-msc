@@ -6,14 +6,14 @@ import com.github.xiaoymin.knife4j.annotations.ApiSupport;
 import com.jing.msc.cobweb.common.PageResult;
 import com.jing.common.core.base.R;
 import com.jing.common.log.aspect.WebLog;
-import com.jing.msc.cobweb.entity.sys.vo.SpiderInfo;
-import com.jing.msc.cobweb.entity.sys.vo.SpiderQueryParam;
+import com.jing.msc.cobweb.vo.sys.SpiderInfo;
+import com.jing.msc.cobweb.vo.sys.SpiderQueryParam;
 import com.jing.msc.cobweb.service.sys.SpiderService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 
 /**

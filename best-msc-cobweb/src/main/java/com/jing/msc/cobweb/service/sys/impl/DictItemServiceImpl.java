@@ -1,8 +1,7 @@
 package com.jing.msc.cobweb.service.sys.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.jing.common.core.enums.ResultEnum;
 import com.jing.common.core.exception.BizException;
 import com.jing.msc.cobweb.entity.sys.Dict;
@@ -17,7 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -172,10 +171,7 @@ public class DictItemServiceImpl extends ServiceImpl<DictItemMapper, DictItem> i
                 throw new BizException(ResultEnum.PARAM_ERROR.getCode(), "【" + item.getName() + "】该字典项不允许删除");
             }
         });
-        UpdateWrapper<DictItem> wrapper = new UpdateWrapper<>();
-        wrapper.set("logic_del", 1);
-        wrapper.in("id", longs);
-        update(wrapper);
+        removeByIds(longs);
     }
 
 }

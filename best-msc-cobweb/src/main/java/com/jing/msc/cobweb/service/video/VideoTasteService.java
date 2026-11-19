@@ -1,10 +1,10 @@
 package com.jing.msc.cobweb.service.video;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 import com.jing.msc.cobweb.entity.video.VideoTaste;
-import com.jing.msc.cobweb.entity.video.vo.VideoTasteQueryRet;
-import com.jing.msc.cobweb.entity.video.vo.VideoTasteUpdate;
+import com.jing.msc.cobweb.vo.video.VideoTasteQueryRet;
+import com.jing.msc.cobweb.vo.video.VideoTasteUpdate;
 
 import java.util.List;
 

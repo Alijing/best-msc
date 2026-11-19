@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.*;
+import jakarta.validation.constraints.*;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("sys_dict")
-@Schema(name = "系统字典表", description = "系统字典表")
+@Schema(name = "Dict", title = "系统字典表", description = "系统字典表")
 public class Dict implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -68,6 +68,7 @@ public class Dict implements Serializable {
 
     @Schema(description = "数据逻辑标识（0：正常，1：已删除）默认：0")
     @TableField("`logic_del`")
+    @TableLogic
     private Integer logicDel;
 
     @Schema(description = "乐观锁")

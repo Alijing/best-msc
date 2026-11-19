@@ -1,7 +1,6 @@
 package com.jing.common.core.util;
 
 import org.apache.commons.lang3.StringUtils;
-import sun.reflect.generics.reflectiveObjects.ParameterizedTypeImpl;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.ParameterizedType;
@@ -274,7 +273,24 @@ public class ReflectUtils {
             for (String genericClassName : genericClassNameList) {
                 genericTypeList.add(buildTypeFromClassName(genericClassName));
             }
-            type = ParameterizedTypeImpl.make(ReflectUtils.getClass(_className), genericTypeList.toArray(new Type[genericTypeList.size()]), null);
+            final Class<?> rawClass = ReflectUtils.getClass(_className);
+            final Type[] actualTypeArguments = genericTypeList.toArray(new Type[0]);
+            type = new ParameterizedType() {
+                @Override
+                public Type[] getActualTypeArguments() {
+                    return actualTypeArguments.clone();
+                }
+
+                @Override
+                public Type getRawType() {
+                    return rawClass;
+                }
+
+                @Override
+                public Type getOwnerType() {
+                    return null;
+                }
+            };
         } else {
             type = ReflectUtils.getClass(_className);
         }

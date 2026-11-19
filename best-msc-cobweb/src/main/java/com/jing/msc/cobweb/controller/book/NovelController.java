@@ -5,11 +5,11 @@ import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.github.xiaoymin.knife4j.annotations.ApiSupport;
 import com.jing.common.log.aspect.WebLog;
 import com.jing.common.core.base.R;
-import com.jing.msc.cobweb.entity.NovelChapter;
+import com.jing.msc.cobweb.entity.book.NovelChapter;
 import com.jing.msc.cobweb.entity.book.Novel;
 import com.jing.msc.cobweb.vo.NovelVo;
-import com.jing.msc.cobweb.service.NovelChapterService;
-import com.jing.msc.cobweb.service.NovelService;
+import com.jing.msc.cobweb.service.book.NovelChapterService;
+import com.jing.msc.cobweb.service.book.NovelService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
@@ -17,8 +17,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 
 /**

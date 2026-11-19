@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("sys_menu")
-@Schema(name = "系统菜单", description = "系统菜单信息表")
+@Schema(name = "Menu", title = "系统菜单", description = "系统菜单信息表")
 public class Menu implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -29,6 +29,10 @@ public class Menu implements Serializable {
     @Schema(description = "上级菜单Id，当该节点为根节点时该字段值为0")
     @TableField("parent_id")
     private Long parentId;
+
+    @Schema(description = "菜单类型：1目录 2菜单 3按钮(预留)")
+    @TableField("type")
+    private Integer type;
 
     @Schema(description = "路由的名字，一定要填写不然使用<keep-alive>时会出现各种问题")
     @TableField("name")
@@ -91,10 +95,10 @@ public class Menu implements Serializable {
     private String permission;
 
     @Schema(description = "权限key")
-    @TableField("perm_key")
+    @TableField(value = "perm_key", insertStrategy = FieldStrategy.ALWAYS, updateStrategy = FieldStrategy.ALWAYS)
     private String permKey;
 
-    @Schema(description = "状态，0：可用，1：禁用")
+    @Schema(description = "状态：1启用 0禁用")
     @TableField("status")
     private Integer status;
 

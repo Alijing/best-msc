@@ -24,7 +24,7 @@ import java.io.Serializable;
 @AllArgsConstructor
 @NoArgsConstructor
 @TableName("sys_menu_name")
-@Schema(name = "系统菜单", description = "系统菜单名称表")
+@Schema(name = "MenuName", title = "系统菜单", description = "系统菜单名称表")
 public class MenuName implements Serializable {
 
     private static final long serialVersionUID = 1L;

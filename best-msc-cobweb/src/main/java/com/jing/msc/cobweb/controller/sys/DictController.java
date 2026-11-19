@@ -11,7 +11,7 @@ import com.jing.msc.cobweb.common.PageResult;
 import com.jing.common.core.base.R;
 import com.jing.msc.cobweb.entity.sys.Dict;
 import com.jing.msc.cobweb.entity.sys.DictItem;
-import com.jing.msc.cobweb.entity.sys.vo.DictData;
+import com.jing.msc.cobweb.vo.sys.DictData;
 import com.jing.msc.cobweb.service.sys.DictItemService;
 import com.jing.msc.cobweb.service.sys.DictService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -21,8 +21,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.util.Assert;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
-import javax.validation.Valid;
+import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
 import java.util.Collections;
 import java.util.List;
 

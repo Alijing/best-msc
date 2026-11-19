@@ -6,6 +6,7 @@ import com.jing.msc.cobweb.common.UserContext;
 import com.jing.msc.cobweb.dto.LoginRequest;
 import com.jing.msc.cobweb.service.AuthService;
 import com.jing.msc.cobweb.service.TokenService;
+import com.jing.msc.cobweb.util.TokenMask;
 import com.jing.msc.cobweb.vo.LoginResponse;
 import com.jing.msc.cobweb.vo.LoginUser;
 import io.swagger.v3.oas.annotations.Operation;
@@ -18,8 +19,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 
 /**
  * 认证 Controller
@@ -53,10 +54,10 @@ public class AuthController {
     @PostMapping("/login")
     public R<LoginResponse> login(@RequestBody @Valid LoginRequest dto, HttpServletRequest request) {
         String clientIp = resolveClientIp(request);
-        log.info("[AUTH-CTRL] ▶ 登录入口 username={}, ip={}", dto.getAccount(), clientIp);
+        log.info("[AUTH-CTRL] ▶ 登录入口 username={}, ip={}", dto.account(), clientIp);
         LoginResponse vo = authService.login(dto, clientIp);
         log.info("[AUTH-CTRL] ✔ 登录返回 token={}, userId={}, roles={}, perms={}个, menus={}个",
-                vo.getToken(), vo.getUserId(),
+                TokenMask.mask(vo.getToken()), vo.getUserId(),
                 vo.getRoles() == null ? 0 : vo.getRoles().size(),
                 vo.getPerms() == null ? 0 : vo.getPerms().size(),
                 vo.getMenus() == null ? 0 : countTree(vo.getMenus()));
@@ -71,7 +72,7 @@ public class AuthController {
     @PostMapping("/logout")
     public R logout(HttpServletRequest request) {
         String token = extractToken(request);
-        log.info("[AUTH-CTRL] ▶ 退出入口 token={}", token == null ? "<空>" : token);
+        log.info("[AUTH-CTRL] ▶ 退出入口 token={}", token == null ? "<空>" : TokenMask.mask(token));
         authService.logout(token);
         log.info("[AUTH-CTRL] ✔ 退出完成");
         return R.ok();

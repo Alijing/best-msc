@@ -1,10 +1,10 @@
 package com.jing.msc.cobweb.service.sys;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 import com.jing.msc.cobweb.entity.sys.Department;
-import com.jing.msc.cobweb.entity.sys.vo.DepartmentNode;
-import com.jing.msc.cobweb.entity.sys.vo.DepartmentQuery;
+import com.jing.msc.cobweb.vo.sys.DepartmentNode;
+import com.jing.msc.cobweb.vo.sys.DepartmentQuery;
 
 import java.util.List;
 

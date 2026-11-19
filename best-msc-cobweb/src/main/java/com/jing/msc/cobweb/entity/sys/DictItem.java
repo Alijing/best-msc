@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.*;
+import jakarta.validation.constraints.*;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
@@ -19,7 +19,7 @@ import java.util.List;
  */
 @Data
 @TableName("sys_dict_item")
-@Schema(name = "系统字典-字典项信息表", description = "系统字典-字典项信息表")
+@Schema(name = "DictItem", title = "系统字典-字典项信息表", description = "系统字典-字典项信息表")
 public class DictItem implements Serializable {
 
     private static final long serialVersionUID = 1L;

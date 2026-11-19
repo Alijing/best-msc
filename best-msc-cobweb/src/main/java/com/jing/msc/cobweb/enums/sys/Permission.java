@@ -40,12 +40,16 @@ public enum Permission implements IEnum<String> {
     }
 
     public static Permission getByValue(String value) {
-        for (Permission permission : Permission.values()) {
-            if (permission.getValue().equals(value)) {
-                return permission;
-            }
+        if (value == null) {
+            return null;
         }
-        return null;
+        return switch (value) {
+            case "query" -> QUERY;
+            case "add" -> ADD;
+            case "modify" -> MODIFY;
+            case "delete" -> DELETE;
+            default -> null;
+        };
     }
 
 }

@@ -1,11 +1,9 @@
 package com.jing.msc.cobweb.service.sys;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 import com.jing.msc.cobweb.entity.sys.Role;
-import com.jing.msc.cobweb.entity.sys.vo.DictNode;
-import com.jing.msc.cobweb.entity.sys.vo.MenuSimpleInfo;
-import com.jing.msc.cobweb.entity.sys.vo.RoleInfo;
+import com.jing.msc.cobweb.vo.sys.*;
 
 import java.util.List;
 
@@ -69,13 +67,21 @@ public interface RoleService extends IService<Role> {
     RoleInfo roleInfo(long id);
 
     /**
-     * 查询角色菜单关联信息
+     * 查询角色菜单权限（全量菜单树 + 勾选回显）
      *
-     * @param id         id
-     * @param permission 是否查询权限
-     * @return {@link List }<{@link MenuSimpleInfo }>
+     * @param roleId 角色id
+     * @return 回显数据
      */
-    List<MenuSimpleInfo> roleMenuRef(long id, Boolean permission);
+    List<RoleMenuTreeNode> roleMenuPermission(long roleId);
+
+    /**
+     * 给角色设置菜单及权限（全量覆盖）
+     *
+     * @param roleId 角色id
+     * @param roleMenuPerms    勾选的菜单及权限 为空表示清空
+     * @return 是否成功
+     */
+    boolean assignMenuPermission(long roleId, List<RoleMenuPerm> roleMenuPerms);
 
     /**
      * 获取角色字典

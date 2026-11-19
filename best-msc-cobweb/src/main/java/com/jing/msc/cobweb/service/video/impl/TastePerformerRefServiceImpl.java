@@ -1,7 +1,7 @@
 package com.jing.msc.cobweb.service.video.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.jing.msc.cobweb.entity.video.TastePerformerRef;
 import com.jing.msc.cobweb.mapper.video.TastePerformerRefMapper;
 import com.jing.msc.cobweb.service.video.TastePerformerRefService;

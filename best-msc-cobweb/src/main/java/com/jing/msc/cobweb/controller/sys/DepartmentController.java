@@ -8,8 +8,8 @@ import com.jing.msc.cobweb.common.PageResult;
 import com.jing.common.core.base.R;
 import com.jing.common.log.aspect.WebLog;
 import com.jing.msc.cobweb.entity.sys.Department;
-import com.jing.msc.cobweb.entity.sys.vo.DepartmentNode;
-import com.jing.msc.cobweb.entity.sys.vo.DepartmentQuery;
+import com.jing.msc.cobweb.vo.sys.DepartmentNode;
+import com.jing.msc.cobweb.vo.sys.DepartmentQuery;
 import com.jing.msc.cobweb.service.sys.DepartmentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -18,7 +18,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
 

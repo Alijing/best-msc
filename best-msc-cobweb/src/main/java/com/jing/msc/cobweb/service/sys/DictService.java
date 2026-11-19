@@ -1,9 +1,9 @@
 package com.jing.msc.cobweb.service.sys;
 
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 import com.jing.msc.cobweb.entity.sys.Dict;
 import com.jing.msc.cobweb.entity.sys.DictItem;
-import com.jing.msc.cobweb.entity.sys.vo.DictData;
+import com.jing.msc.cobweb.vo.sys.DictData;
 
 import java.util.List;
 
@@ -33,21 +33,6 @@ public interface DictService extends IService<Dict> {
      */
     void logicDelete(List<Long> ids);
 
-    /**
-     * 通过字典编码获取字典项列表
-     *
-     * @param dictCode 字典编码
-     * @return {@link List }<{@link DictItem }>
-     */
-    List<DictItem> getDictItemList(String dictCode);
-
-    /**
-     * 通过字典Id获取字典项列表
-     *
-     * @param dictId 字典Id
-     * @return {@link List }<{@link DictItem }>
-     */
-    List<DictItem> getDictItemList(long dictId);
 
     /**
      * 通过字典编码获取字典项树。列表型字典的字典项全部作为根节点返回。

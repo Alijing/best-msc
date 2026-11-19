@@ -1,20 +1,17 @@
 package com.jing.common.core.config;
 
-import com.alibaba.fastjson.parser.ParserConfig;
-import com.alibaba.fastjson.serializer.BigDecimalCodec;
-import com.alibaba.fastjson.serializer.BigIntegerCodec;
-import com.alibaba.fastjson.serializer.SerializeConfig;
-import com.alibaba.fastjson.serializer.SerializerFeature;
-import com.alibaba.fastjson.support.config.FastJsonConfig;
-import com.alibaba.fastjson.support.spring.FastJsonHttpMessageConverter;
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONWriter;
+import com.alibaba.fastjson2.support.config.FastJsonConfig;
+import com.alibaba.fastjson2.support.spring6.http.converter.FastJsonHttpMessageConverter;
 import com.jing.common.core.serialize.JsonDateSerializer;
 import com.jing.common.core.serialize.JsonLongSerializer;
 import com.jing.common.core.serialize.LocalDateTimeDeserializer;
-import org.springframework.boot.autoconfigure.http.HttpMessageConverters;
+import org.springframework.boot.http.converter.autoconfigure.ServerHttpMessageConvertersCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 import org.springframework.http.MediaType;
-import org.springframework.http.converter.HttpMessageConverter;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -24,6 +21,8 @@ import java.util.Date;
 import java.util.List;
 
 /**
+ * Fastjson2 全局序列化与 HTTP 消息转换配置（Boot 4 ServerHttpMessageConvertersCustomizer）
+ *
  * @author : jing
  * @projectName : best-msc
  * @packageName : com.jing.msc.config
@@ -33,44 +32,45 @@ import java.util.List;
 @Configuration
 public class JsonConfig {
 
+    static {
+        JSON.register(LocalDateTime.class, new LocalDateTimeDeserializer());
+        JSON.register(Date.class, new JsonDateSerializer());
+        JSON.register(java.sql.Date.class, new JsonDateSerializer());
+        JSON.register(java.sql.Timestamp.class, new JsonDateSerializer());
+        JSON.register(LocalDateTime.class, new JsonDateSerializer());
+        JSON.register(Long.class, JsonLongSerializer.instance);
+        JSON.register(Long.TYPE, JsonLongSerializer.instance);
+        JSON.register(BigDecimal.class, (out, obj, fieldName, fieldType, features) -> {
+            if (obj == null) {
+                out.writeNull();
+            } else {
+                out.writeString(obj.toString());
+            }
+        });
+        JSON.register(BigInteger.class, (out, obj, fieldName, fieldType, features) -> {
+            if (obj == null) {
+                out.writeNull();
+            } else {
+                out.writeString(obj.toString());
+            }
+        });
+    }
+
     @Bean
-    public HttpMessageConverters httpMessageConverter() {
-        List<HttpMessageConverter<?>> converters = new ArrayList<>();
-        // 构建一个 HttpMessageConverter FastJson 消息转换器
+    public ServerHttpMessageConvertersCustomizer fastJsonServerCustomizer(Environment environment) {
         FastJsonHttpMessageConverter converter = new FastJsonHttpMessageConverter();
-        // 定义配置，设置编码方式和格式化信息
         FastJsonConfig config = new FastJsonConfig();
-        // PrettyFormat：格式化输出；WriteEnumUsingToString：枚举按 toString() 输出（如「未下载」）
-        config.setSerializerFeatures(SerializerFeature.PrettyFormat, SerializerFeature.WriteEnumUsingToString);
-        // 处理中文乱码
+        // 生产关闭 PrettyFormat，减小响应体积；本地/开发可保留
+        boolean pretty = environment.matchesProfiles("local", "dev", "default");
+        if (pretty) {
+            config.setWriterFeatures(JSONWriter.Feature.PrettyFormat, JSONWriter.Feature.WriteEnumUsingToString);
+        } else {
+            config.setWriterFeatures(JSONWriter.Feature.WriteEnumUsingToString);
+        }
         List<MediaType> mediaTypes = new ArrayList<>();
         mediaTypes.add(MediaType.APPLICATION_JSON);
         converter.setSupportedMediaTypes(mediaTypes);
-        // 全局 json 请求日期反序列化 --> LocalDateTime
-        ParserConfig parserConfig = new ParserConfig();
-        parserConfig.putDeserializer(LocalDateTime.class, new LocalDateTimeDeserializer());
-        config.setParserConfig(parserConfig);
-        // 全局 json 响应日期序列化 --> LocalDateTime
-        SerializeConfig serializeConfig = new SerializeConfig();
-        // 统一处理日期格式
-        serializeConfig.put(Date.class, new JsonDateSerializer());
-        serializeConfig.put(java.sql.Date.class, new JsonDateSerializer());
-        serializeConfig.put(java.sql.Timestamp.class, new JsonDateSerializer());
-        serializeConfig.put(LocalDateTime.class, new JsonDateSerializer());
-
-        // long型转换字符串，解决数据库19位长度，前端js仅支持15位的问题
-        serializeConfig.put(Long.class, JsonLongSerializer.instance);
-        serializeConfig.put(Long.TYPE, JsonLongSerializer.instance);
-        // BigInteger型转换字符串，解决数据库19位长度，前端js仅支持15位的问题
-        serializeConfig.put(BigDecimal.class, BigDecimalCodec.instance);
-        // BigInteger型转换字符串，解决数据库19位长度，前端js仅支持15位的问题
-        serializeConfig.put(BigInteger.class, BigIntegerCodec.instance);
-
-        config.setSerializeConfig(serializeConfig);
-        // 将 FastJson 加到消息转换器中
         converter.setFastJsonConfig(config);
-        converters.add(converter);
-
-        return new HttpMessageConverters(true, converters);
+        return builder -> builder.withJsonConverter(converter);
     }
 }

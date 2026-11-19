@@ -6,10 +6,10 @@ import com.jing.msc.cobweb.entity.sys.Role;
 import com.jing.msc.cobweb.entity.sys.Spider;
 import com.jing.msc.cobweb.entity.sys.SpiderDepartmentRef;
 import com.jing.msc.cobweb.entity.sys.SpiderRoleRef;
-import com.jing.msc.cobweb.entity.sys.vo.DepartmentNode;
-import com.jing.msc.cobweb.entity.sys.vo.MenuNode;
-import com.jing.msc.cobweb.entity.sys.vo.SpiderInfo;
-import com.jing.msc.cobweb.entity.sys.vo.SpiderQueryParam;
+import com.jing.msc.cobweb.vo.sys.DepartmentNode;
+import com.jing.msc.cobweb.vo.sys.MenuNode;
+import com.jing.msc.cobweb.vo.sys.SpiderInfo;
+import com.jing.msc.cobweb.vo.sys.SpiderQueryParam;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;

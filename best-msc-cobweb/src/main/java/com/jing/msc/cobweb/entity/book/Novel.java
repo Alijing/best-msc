@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @TableName("novel_info")
-@Schema(name = "小说信息表", description = "小说信息表")
+@Schema(name = "Novel", title = "小说信息表", description = "小说信息表")
 public class Novel implements Serializable {
 
     private static final long serialVersionUID = 8964955463358958822L;

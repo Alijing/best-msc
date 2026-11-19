@@ -3,7 +3,7 @@ package com.jing.msc.cobweb.mapper.sys;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.jing.msc.cobweb.entity.sys.Menu;
 import com.jing.msc.cobweb.entity.sys.MenuName;
-import com.jing.msc.cobweb.entity.sys.vo.*;
+import com.jing.msc.cobweb.vo.sys.*;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -73,6 +73,11 @@ public interface MenuMapper extends BaseMapper<Menu> {
      * @return {@link List }<{@link MenuName }>
      */
     List<MenuName> selectMenuName(@Param("id") Long id);
+
+    /**
+     * 按菜单 id 批量查询国际化名称
+     */
+    List<MenuName> selectMenuNamesByMenuIds(@Param("menuIds") List<Long> menuIds);
 
     /**
      * 根据角色查询菜单id

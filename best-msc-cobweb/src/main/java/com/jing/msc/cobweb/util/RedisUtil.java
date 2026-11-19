@@ -2,32 +2,27 @@ package com.jing.msc.cobweb.util;
 
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.RedisScript;
+import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 
 /**
- * Redis 工具类（静态门面）
+ * Redis 通用数据访问（Spring Bean 注入）
  * <p>
  * 业务相关原子操作（如登录 token 签发的 Lua 链）请保留在业务 Service 中，
  * 本工具类不承载业务规则，只承接通用数据访问。
  *
  * @author jing
  */
-public final class RedisUtil {
+@Component
+public class RedisUtil {
 
-    private static StringRedisTemplate stringRedisTemplate;
+    private final StringRedisTemplate stringRedisTemplate;
 
-    private RedisUtil() {
-        // 工具类，禁止实例化
-    }
-
-    /**
-     * 注入 StringRedisTemplate
-     */
-    public static void setStringRedisTemplate(StringRedisTemplate template) {
-        stringRedisTemplate = template;
+    public RedisUtil(StringRedisTemplate stringRedisTemplate) {
+        this.stringRedisTemplate = stringRedisTemplate;
     }
 
     /**
@@ -39,28 +34,35 @@ public final class RedisUtil {
      * @return 脚本返回值
      */
     @SuppressWarnings("unchecked")
-    public static <T> T executeScript(RedisScript<T> script, List<String> keys, Object... args) {
+    public <T> T executeScript(RedisScript<T> script, List<String> keys, Object... args) {
         return (T) stringRedisTemplate.execute(script, keys, args);
+    }
+
+    /**
+     * 写入字符串缓存（带过期秒数）
+     */
+    public void set(String key, String value, long seconds) {
+        stringRedisTemplate.opsForValue().set(key, value, Duration.ofSeconds(seconds));
     }
 
     /**
      * 删除缓存
      */
-    public static void del(String... keys) {
+    public void del(String... keys) {
         stringRedisTemplate.delete(Arrays.asList(keys));
     }
 
     /**
      * 递增
      */
-    public static Long incr(String key) {
+    public Long incr(String key) {
         return stringRedisTemplate.opsForValue().increment(key);
     }
 
     /**
      * 设置过期时间
      */
-    public static Boolean expire(String key, long seconds) {
+    public Boolean expire(String key, long seconds) {
         return stringRedisTemplate.expire(key, Duration.ofSeconds(seconds));
     }
 }

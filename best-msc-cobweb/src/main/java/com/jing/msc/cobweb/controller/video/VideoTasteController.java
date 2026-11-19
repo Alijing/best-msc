@@ -8,8 +8,8 @@ import com.jing.common.log.aspect.WebLog;
 import com.jing.msc.cobweb.common.PageResult;
 import com.jing.common.core.base.R;
 import com.jing.msc.cobweb.controller.book.NovelController;
-import com.jing.msc.cobweb.entity.video.vo.VideoTasteQueryRet;
-import com.jing.msc.cobweb.entity.video.vo.VideoTasteUpdate;
+import com.jing.msc.cobweb.vo.video.VideoTasteQueryRet;
+import com.jing.msc.cobweb.vo.video.VideoTasteUpdate;
 import com.jing.msc.cobweb.service.video.VideoTasteService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -17,7 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 
 /**

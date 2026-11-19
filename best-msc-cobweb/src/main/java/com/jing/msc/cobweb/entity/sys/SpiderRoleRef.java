@@ -23,7 +23,7 @@ import java.io.Serializable;
 @AllArgsConstructor
 @NoArgsConstructor
 @TableName("sys_spider_role_ref")
-@Schema(name = "系统用户", description = "系统用户与角色关联表")
+@Schema(name = "SpiderRoleRef", title = "系统用户", description = "系统用户与角色关联表")
 public class SpiderRoleRef implements Serializable {
 
     private static final long serialVersionUID = -8198330381285410082L;
@@ -32,11 +32,11 @@ public class SpiderRoleRef implements Serializable {
     @TableId(value = "id", type = IdType.ASSIGN_ID)
     private Long id;
 
-    @Schema(name = "用户Id")
+    @Schema(description = "用户Id")
     @TableId(value = "spider_id", type = IdType.ASSIGN_ID)
     private Long spiderId;
 
-    @Schema(name = "角色Id")
+    @Schema(description = "角色Id")
     @TableId(value = "role_id", type = IdType.ASSIGN_ID)
     private Long roleId;
 

@@ -3,7 +3,7 @@ package com.jing.msc.cobweb.mapper.video;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.jing.msc.cobweb.entity.video.VideoTaste;
-import com.jing.msc.cobweb.entity.video.vo.VideoTasteQueryRet;
+import com.jing.msc.cobweb.vo.video.VideoTasteQueryRet;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;

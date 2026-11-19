@@ -5,7 +5,7 @@ import com.jing.msc.cobweb.enums.sys.RoleStatusEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotEmpty;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("sys_role")
-@Schema(name = "系统角色", description = "系统角色信息表")
+@Schema(name = "Role", title = "系统角色", description = "系统角色信息表")
 public class Role implements Serializable {
 
     private static final long serialVersionUID = 1L;

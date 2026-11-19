@@ -20,7 +20,7 @@ import java.io.Serializable;
 @AllArgsConstructor
 @NoArgsConstructor
 @TableName("sys_spider_department_ref")
-@Schema(name = "用户与部门关联表", description = "用户与部门关联表")
+@Schema(name = "SpiderDepartmentRef", title = "用户与部门关联表", description = "用户与部门关联表")
 public class SpiderDepartmentRef implements Serializable {
 
     private static final long serialVersionUID = -8375283031365517955L;
@@ -29,11 +29,11 @@ public class SpiderDepartmentRef implements Serializable {
     @TableId(value = "id", type = IdType.ASSIGN_ID)
     private Long id;
 
-    @Schema(name = "用户Id")
+    @Schema(description = "用户Id")
     @TableField(value = "spider_id")
     private Long spiderId;
 
-    @Schema(name = "角色Id")
+    @Schema(description = "角色Id")
     @TableField(value = "department_id")
     private Long departmentId;
 

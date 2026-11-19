@@ -3,16 +3,17 @@ package com.jing.msc.cobweb.service;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.jing.common.core.exception.BizException;
 import com.jing.msc.cobweb.dto.LoginRequest;
-import com.jing.msc.cobweb.entity.sys.Role;
 import com.jing.msc.cobweb.entity.sys.Spider;
-import com.jing.msc.cobweb.entity.sys.vo.MenuNode;
+import com.jing.msc.cobweb.vo.sys.MenuNode;
 import com.jing.msc.cobweb.vo.LoginResponse;
 import com.jing.msc.cobweb.vo.LoginUser;
 import com.jing.msc.cobweb.enums.sys.I18nEnum;
 import com.jing.msc.cobweb.mapper.sys.SpiderMapper;
-import com.jing.msc.cobweb.service.sys.MenuService;
+import com.jing.msc.cobweb.service.impl.LoginUserRebuilderImpl;
+import com.jing.msc.cobweb.service.sys.MenuQueryService;
 import com.jing.msc.cobweb.util.PasswordUtil;
 import com.jing.msc.cobweb.util.RedisUtil;
+import com.jing.msc.cobweb.util.TokenMask;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,8 +23,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 /**
  * 认证服务
@@ -74,7 +73,9 @@ public class AuthService {
 
     private final SpiderMapper spiderMapper;
     private final TokenService tokenService;
-    private final MenuService menuService;
+    private final LoginUserRebuilderImpl loginUserRebuilder;
+    private final MenuQueryService menuQueryService;
+    private final RedisUtil redisUtil;
 
     // ============== 登录 ==============
 
@@ -88,15 +89,15 @@ public class AuthService {
     @Transactional(rollbackFor = Exception.class)
     public LoginResponse login(LoginRequest dto, String clientIp) {
         long t0 = System.currentTimeMillis();
-        log.info("[AUTH-LOGIN] ▶ 收到登录请求 username={}, ip={}", dto.getAccount(), clientIp);
+        log.info("[AUTH-LOGIN] ▶ 收到登录请求 username={}, ip={}", dto.account(), clientIp);
 
         // 1) 查用户
         Spider spider = spiderMapper.selectOne(
                 Wrappers.<Spider>lambdaQuery()
-                        .eq(Spider::getAccount, dto.getAccount())
+                        .eq(Spider::getAccount, dto.account())
         );
         if (spider == null) {
-            log.info("[AUTH-LOGIN] ✗ 用户不存在 username={}, 耗时={}ms", dto.getAccount(), System.currentTimeMillis() - t0);
+            log.info("[AUTH-LOGIN] ✗ 用户不存在 username={}, 耗时={}ms", dto.account(), System.currentTimeMillis() - t0);
             throw new BizException(MSG_BAD_CREDENTIALS);
         }
         log.info("[AUTH-LOGIN] ✓ 命中用户 userId={}, nickname={}, status={}",
@@ -116,7 +117,7 @@ public class AuthService {
         }
 
         // 4) 密码校验（密码错误时累计失败次数，达到阈值自动锁定）
-        if (!PasswordUtil.matches(dto.getPassword(), spider.getPassword())) {
+        if (!PasswordUtil.matches(dto.password(), spider.getPassword())) {
             log.info("[AUTH-LOGIN] ✗ 密码错误 userId={}, 耗时={}ms", spider.getId(), System.currentTimeMillis() - t0);
             onPasswordFail(spider.getId());
             throw new BizException(MSG_BAD_CREDENTIALS);
@@ -125,13 +126,13 @@ public class AuthService {
         onPasswordSuccess(spider.getId());
 
         // 5) 加载角色 / 权限 / 菜单
-        LoginUser loginUser = buildLoginUser(spider);
+        LoginUser loginUser = loginUserRebuilder.buildLoginUser(spider);
         log.info("[AUTH-LOGIN] ✓ 加载登录态 roles={}, perms={}",
                 loginUser.getRoles(), loginUser.getPerms());
 
         // 6) 签发 token 并写入 Redis
         String token = tokenService.createToken(loginUser);
-        log.info("[AUTH-LOGIN] ✓ 签发 token token={}, userId={}", token, spider.getId());
+        log.info("[AUTH-LOGIN] ✓ 签发 token token={}, userId={}", TokenMask.mask(token), spider.getId());
 
         // 7) 异步更新最后登录信息
         updateLastLoginAsync(spider.getId(), clientIp);
@@ -154,68 +155,7 @@ public class AuthService {
      */
     public void logout(String token) {
         tokenService.logout(token);
-        log.info("用户退出：token={}", token);
-    }
-
-    // ============== DB 重建登录态（权限实时生效） ==============
-
-    /**
-     * 从 DB 重建 LoginUser 并回写 Redis
-     */
-    public LoginUser rebuildLoginUser(Long userId) {
-        if (userId == null) {
-            return null;
-        }
-        Spider spider = spiderMapper.selectOne(
-                Wrappers.<Spider>lambdaQuery()
-                        .eq(Spider::getId, userId)
-                        .select(Spider::getId, Spider::getAccount, Spider::getName,
-                                Spider::getAvatar, Spider::getStatus)
-        );
-        if (spider == null) {
-            log.info("[AUTH-DB-REBUILD] ✗ 用户不存在 userId={}", userId);
-            return null;
-        }
-        if (spider.getStatus() != null && spider.getStatus() == 0) {
-            log.info("[AUTH-DB-REBUILD] ✗ 账号已禁用 userId={}", userId);
-            return null;
-        }
-        LoginUser loginUser = buildLoginUser(spider);
-        // 回写 user:auth:userId（由 TokenService 在 Lua 中处理）
-        log.info("[AUTH-DB-REBUILD] ✓ 重建 LoginUser userId={}, roles={}",
-                userId, loginUser.getRoles());
-        return loginUser;
-    }
-
-    // ============== 内部：构建登录态 ==============
-
-    /**
-     * 加载用户角色、权限并装配 LoginUser
-     */
-    private LoginUser buildLoginUser(Spider spider) {
-        long t0 = System.currentTimeMillis();
-        LoginUser loginUser = new LoginUser();
-        loginUser.setUserId(spider.getId());
-        loginUser.setUsername(spider.getAccount());
-        loginUser.setNickname(spider.getName());
-        loginUser.setAvatar(spider.getAvatar());
-        loginUser.setLoginTime(System.currentTimeMillis());
-
-        Long userId = spider.getId();
-
-        // 角色编码
-        List<String> roleCodes = loadRoleCodesByUserId(userId);
-        loginUser.setRoles(roleCodes);
-        log.info("[AUTH-LOGIN] · 查询角色 userId={}, roleCodes={}, 耗时={}ms",
-                userId, roleCodes, System.currentTimeMillis() - t0);
-
-        // 权限标识
-        List<String> perms = loadPermsByUserId(userId);
-        loginUser.setPerms(perms);
-        log.info("[AUTH-LOGIN] · 查询权限标识 userId={}, perms.size={}, 耗时={}ms",
-                userId, perms.size(), System.currentTimeMillis() - t0);
-
-        return loginUser;
+        log.info("用户退出：token={}", TokenMask.mask(token));
     }
 
     /**
@@ -238,37 +178,6 @@ public class AuthService {
     }
 
     /**
-     * 查询用户的角色编码列表
-     */
-    private List<String> loadRoleCodesByUserId(Long userId) {
-        if (userId == null) {
-            return new ArrayList<>();
-        }
-        List<Role> roles = spiderMapper.selectRoleByUserId(userId);
-        if (roles == null || roles.isEmpty()) {
-            return new ArrayList<>();
-        }
-        return roles.stream()
-                .map(Role::getCode)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
-    }
-
-    /**
-     * 查询用户权限标识
-     */
-    private List<String> loadPermsByUserId(Long userId) {
-        if (userId == null) {
-            return new ArrayList<>();
-        }
-        List<String> perms = spiderMapper.selectPermsByUserId(userId);
-        if (perms == null) {
-            return new ArrayList<>();
-        }
-        return perms.stream().distinct().sorted().collect(Collectors.toList());
-    }
-
-    /**
      * 加载菜单树
      */
     public List<MenuNode> loadMenuTree(LoginUser loginUser) {
@@ -281,7 +190,7 @@ public class AuthService {
             return new ArrayList<>();
         }
         // 构建菜单树
-        return menuService.buildMenuTree(menuNodes, 0L);
+        return menuQueryService.buildMenuTree(menuNodes, 0L);
     }
 
     /**
@@ -317,10 +226,10 @@ public class AuthService {
         }
         try {
             String key = FAIL_COUNT_KEY_PREFIX + userId;
-            Long count = RedisUtil.incr(key);
+            Long count = redisUtil.incr(key);
             if (count != null && count == 1L) {
                 // 第一次失败：设置过期时间
-                RedisUtil.expire(key, lockDurationMinutes * 60L);
+                redisUtil.expire(key, lockDurationMinutes * 60L);
             }
             log.info("[AUTH-LOCK] · 密码失败 userId={}, failCount={}/{}, lockMinutes={}",
                     userId, count, maxFailCount, lockDurationMinutes);
@@ -332,7 +241,7 @@ public class AuthService {
                 update.setPwdLockUntil(LocalDateTime.now().plusMinutes(lockDurationMinutes));
                 spiderMapper.updateById(update);
                 try {
-                    RedisUtil.del(key);
+                    redisUtil.del(key);
                 } catch (Exception ignored) {
                     // 清理失败不影响主流程
                 }
@@ -353,7 +262,7 @@ public class AuthService {
         }
         try {
             String key = FAIL_COUNT_KEY_PREFIX + userId;
-            RedisUtil.del(key);
+            redisUtil.del(key);
             log.info("[AUTH-LOCK] · 密码成功 userId={}, 清空失败计数", userId);
         } catch (Exception e) {
             log.warn("[AUTH-LOCK] · 清空失败次数异常 userId={}", userId, e);

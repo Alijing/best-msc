@@ -1,12 +1,13 @@
 package com.jing.msc.cobweb.service;
 
+import com.jing.common.core.base.R;
 import com.jing.common.core.exception.BizException;
-import com.jing.msc.cobweb.vo.LoginUser;
 import com.jing.msc.cobweb.util.JsonUtil;
 import com.jing.msc.cobweb.util.RedisUtil;
+import com.jing.msc.cobweb.util.TokenMask;
+import com.jing.msc.cobweb.vo.LoginUser;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Service;
@@ -146,16 +147,16 @@ public class TokenService {
     private final RedisScript<String> logoutScript;
     private final RedisScript<List> kickOutScript;
 
-    /**
-     * {@code @Lazy} 打破 AuthService ↔ TokenService 循环依赖
-     */
-    private final AuthService authService;
+    /** 通过接口注入，避免与 AuthService 形成循环依赖 */
+    private final LoginUserRebuilder loginUserRebuilder;
+    private final RedisUtil redisUtil;
 
     @Value("${admin.token.expire:7200}")
     private long expire;
 
-    public TokenService(@Lazy AuthService authService) {
-        this.authService = authService;
+    public TokenService(LoginUserRebuilder loginUserRebuilder, RedisUtil redisUtil) {
+        this.loginUserRebuilder = loginUserRebuilder;
+        this.redisUtil = redisUtil;
         this.verifyScript = new DefaultRedisScript<>(LUA_VERIFY, List.class);
         this.createScript = new DefaultRedisScript<>(LUA_CREATE, List.class);
         this.logoutScript = new DefaultRedisScript<>(LUA_LOGOUT, String.class);
@@ -177,12 +178,12 @@ public class TokenService {
             log.info("[AUTH-TOKEN] ✗ 校验失败 token 为空");
             throw new BizException(R.CODE_UNAUTHORIZED, "未登录");
         }
-        log.info("[AUTH-TOKEN] ▶ 校验 token={}", token);
+        log.info("[AUTH-TOKEN] ▶ 校验 token={}", TokenMask.mask(token));
 
         // 正常流程：Lua 原子执行 GET + 续期，返回三元组 {userId, authJson, status}
         List<?> result;
         try {
-            result = RedisUtil.executeScript(
+            result = redisUtil.executeScript(
                     verifyScript,
                     Collections.singletonList(PREFIX_TOKEN + token),
                     String.valueOf(expire)
@@ -193,14 +194,14 @@ public class TokenService {
         }
 
         if (result == null || result.size() < 3) {
-            log.info("[AUTH-TOKEN] ✗ 校验失败 Lua 返回异常 token={}", token);
+            log.info("[AUTH-TOKEN] ✗ 校验失败 Lua 返回异常 token={}", TokenMask.mask(token));
             throw new BizException(R.CODE_UNAUTHORIZED, "登录已失效，请重新登录");
         }
 
         Object statusObj = result.get(2);
         int status = statusObj == null ? 0 : Integer.parseInt(statusObj.toString());
         if (status == 0) {
-            log.info("[AUTH-TOKEN] ✗ 校验失败 token 不存在 token={}", token);
+            log.info("[AUTH-TOKEN] ✗ 校验失败 token 不存在 token={}", TokenMask.mask(token));
             throw new BizException(R.CODE_UNAUTHORIZED, "登录已失效，请重新登录");
         }
 
@@ -209,23 +210,25 @@ public class TokenService {
         if (status == 2) {
             // user:auth 缓存丢失，回查 DB 重建并回写 Redis
             if (userId == null) {
-                log.info("[AUTH-TOKEN] ✗ 校验失败 userId 为空 token={}", token);
+                log.info("[AUTH-TOKEN] ✗ 校验失败 userId 为空 token={}", TokenMask.mask(token));
                 throw new BizException(R.CODE_UNAUTHORIZED, "登录已失效，请重新登录");
             }
             log.info("[AUTH-TOKEN] ▶ user:auth 缓存丢失，DB 重建 userId={}", userId);
-            LoginUser rebuilt = authService.rebuildLoginUser(Long.parseLong(userId));
+            LoginUser rebuilt = loginUserRebuilder.rebuildLoginUser(Long.parseLong(userId));
             if (rebuilt == null) {
                 log.info("[AUTH-TOKEN] ✗ 校验失败 DB 重建返回空 userId={}", userId);
                 throw new BizException(R.CODE_UNAUTHORIZED, "登录已失效，请重新登录");
             }
-            log.info("[AUTH-TOKEN] ✓ DB 重建成功 userId={}, 角色数={}", userId, rebuilt.getRoles() == null ? 0 : rebuilt.getRoles().size());
+            cacheAuth(rebuilt);
+            log.info("[AUTH-TOKEN] ✓ DB 重建成功并回写 Redis userId={}, 角色数={}",
+                    userId, rebuilt.getRoles() == null ? 0 : rebuilt.getRoles().size());
             return rebuilt;
         }
 
         // status == 1：正常路径
         String authJson = result.get(1) == null ? null : result.get(1).toString();
         if (userId == null || authJson == null) {
-            log.info("[AUTH-TOKEN] ✗ 校验失败 authJson 缺失 token={}", token);
+            log.info("[AUTH-TOKEN] ✗ 校验失败 authJson 缺失 token={}", TokenMask.mask(token));
             throw new BizException(R.CODE_UNAUTHORIZED, "登录已失效，请重新登录");
         }
         log.info("[AUTH-TOKEN] ✓ 校验通过 userId={}, 滑动过期={}s", userId, expire);
@@ -234,13 +237,31 @@ public class TokenService {
         try {
             return JsonUtil.parse(authJson, LoginUser.class);
         } catch (Exception e) {
-            log.error("登录态 JSON 解析失败，主动失效 token={}, userId={}", token, userId, e);
+            log.error("登录态 JSON 解析失败，主动失效 token={}, userId={}", TokenMask.mask(token), userId, e);
             try {
-                RedisUtil.executeScript(logoutScript, Collections.emptyList(), token);
+                redisUtil.executeScript(logoutScript, Collections.emptyList(), token);
             } catch (Exception ignored) {
                 // 清理失败不影响主流程
             }
             throw new BizException(R.CODE_UNAUTHORIZED, "登录态数据异常，请重新登录");
+        }
+    }
+
+    /**
+     * 回写 user:auth:{userId}，并同步续期 user:token
+     */
+    private void cacheAuth(LoginUser user) {
+        if (user == null || user.getUserId() == null) {
+            return;
+        }
+        String userId = String.valueOf(user.getUserId());
+        try {
+            String authJson = JsonUtil.toJson(user);
+            redisUtil.set(PREFIX_AUTH + userId, authJson, expire);
+            redisUtil.expire(PREFIX_UTOKEN + userId, expire);
+        } catch (Exception e) {
+            log.error("回写 user:auth 失败 userId={}", userId, e);
+            throw new BizException(R.CODE_UNAUTHORIZED, "登录服务暂不可用");
         }
     }
 
@@ -269,7 +290,7 @@ public class TokenService {
         // Lua 原子执行
         List<?> result;
         try {
-            result = RedisUtil.executeScript(
+            result = redisUtil.executeScript(
                     createScript,
                     Collections.emptyList(),
                     token, userId, authJson, String.valueOf(expire)
@@ -288,8 +309,8 @@ public class TokenService {
             oldDeleted = result.get(2).toString();
         }
         log.info("[AUTH-TOKEN] ✓ 签发 token={}, userId={}, ttl={}s, 旧token={}, 旧token映射已清理={}",
-                token, userId, expire,
-                oldToken.isEmpty() ? "<无>" : oldToken,
+                TokenMask.mask(token), userId, expire,
+                oldToken.isEmpty() ? "<无>" : TokenMask.mask(oldToken),
                 "1".equals(oldDeleted));
         return token;
     }
@@ -303,14 +324,14 @@ public class TokenService {
             return;
         }
         try {
-            String userId = RedisUtil.executeScript(
+            String userId = redisUtil.executeScript(
                     logoutScript,
                     Collections.emptyList(),
                     token
             );
-            log.info("[AUTH-TOKEN] ✓ 退出清理 token={}, userId={}", token, userId);
+            log.info("[AUTH-TOKEN] ✓ 退出清理 token={}, userId={}", TokenMask.mask(token), userId);
         } catch (Exception e) {
-            log.error("退出登录失败，token={}", token, e);
+            log.error("退出登录失败，token={}", TokenMask.mask(token), e);
         }
     }
 
@@ -323,7 +344,7 @@ public class TokenService {
         }
         try {
             String id = String.valueOf(userId);
-            List<?> result = RedisUtil.executeScript(
+            List<?> result = redisUtil.executeScript(
                     kickOutScript,
                     Collections.singletonList(PREFIX_UTOKEN + id)
             );
@@ -335,7 +356,7 @@ public class TokenService {
             String actualUserId = String.valueOf(result.get(0));
             String token = String.valueOf(result.get(1));
             log.info("[AUTH-TOKEN] ✓ 踢人 userId={}, token={}, 反查 userId={}",
-                    userId, token, actualUserId);
+                    userId, TokenMask.mask(token), actualUserId);
         } catch (Exception e) {
             log.error("踢人下线失败，userId={}", userId, e);
         }
@@ -352,7 +373,7 @@ public class TokenService {
             return;
         }
         try {
-            RedisUtil.del(PREFIX_AUTH + String.valueOf(userId));
+            redisUtil.del(PREFIX_AUTH + String.valueOf(userId));
         } catch (Exception e) {
             log.error("失效用户登录态缓存失败，userId={}", userId, e);
         }

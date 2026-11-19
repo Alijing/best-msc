@@ -2,7 +2,9 @@ package com.jing.msc.cobweb.config;
 
 import com.jing.msc.cobweb.interceptor.AuthInterceptor;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.util.StringUtils;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -23,6 +25,13 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class WebMvcConfig implements WebMvcConfigurer {
 
     private final AuthInterceptor authInterceptor;
+
+    /**
+     * 允许的 Origin 模式，多个用逗号分隔。
+     * 默认 *；生产请通过 CORS_ORIGINS / admin.cors.allowed-origin-patterns 配置具体域名。
+     */
+    @Value("${admin.cors.allowed-origin-patterns:*}")
+    private String allowedOriginPatterns;
 
     /**
      * 注册拦截器
@@ -55,14 +64,16 @@ public class WebMvcConfig implements WebMvcConfigurer {
     }
 
     /**
-     * 跨域配置
-     * <p>
-     * 生产环境请将 allowedOriginPatterns 改为具体的前端域名。
+     * 跨域配置（白名单来自 admin.cors.allowed-origin-patterns）
      */
     @Override
     public void addCorsMappings(CorsRegistry registry) {
+        String[] origins = StringUtils.tokenizeToStringArray(allowedOriginPatterns, ",");
+        if (origins.length == 0) {
+            origins = new String[]{"*"};
+        }
         registry.addMapping("/**")
-                .allowedOriginPatterns("*")
+                .allowedOriginPatterns(origins)
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                 .allowedHeaders("*")
                 .allowCredentials(true)

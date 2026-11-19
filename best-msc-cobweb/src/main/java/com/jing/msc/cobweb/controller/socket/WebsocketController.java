@@ -2,7 +2,7 @@ package com.jing.msc.cobweb.controller.socket;
 
 import com.jing.common.core.util.JsonUtils;
 import com.jing.msc.cobweb.entity.socket.InfoText;
-import com.jing.msc.cobweb.service.NovelService;
+import com.jing.msc.cobweb.service.book.NovelService;
 import com.jing.msc.cobweb.util.WebsocketUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,10 +10,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
-import javax.websocket.*;
-import javax.websocket.server.PathParam;
-import javax.websocket.server.ServerEndpoint;
+import jakarta.annotation.PostConstruct;
+import jakarta.websocket.*;
+import jakarta.websocket.server.PathParam;
+import jakarta.websocket.server.ServerEndpoint;
 
 /**
  * 处理类前端连接访问到此类

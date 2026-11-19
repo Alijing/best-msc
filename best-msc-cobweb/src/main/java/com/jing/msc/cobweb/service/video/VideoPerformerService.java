@@ -1,8 +1,8 @@
 package com.jing.msc.cobweb.service.video;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
-import com.jing.msc.cobweb.entity.sys.vo.DictNode;
+import com.baomidou.mybatisplus.spring.service.IService;
+import com.jing.msc.cobweb.vo.sys.DictNode;
 import com.jing.msc.cobweb.entity.video.VideoPerformer;
 
 import java.util.List;

@@ -1,14 +1,13 @@
 package com.jing.msc.cobweb.service.sys.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.jing.common.core.enums.ResultEnum;
 import com.jing.common.core.exception.BizException;
 import com.jing.msc.cobweb.entity.sys.Dict;
 import com.jing.msc.cobweb.entity.sys.DictItem;
-import com.jing.msc.cobweb.entity.sys.vo.DictData;
-import com.jing.msc.cobweb.entity.sys.vo.DictNode;
+import com.jing.msc.cobweb.vo.sys.DictData;
+import com.jing.msc.cobweb.vo.sys.DictNode;
 import com.jing.msc.cobweb.mapper.sys.DictMapper;
 import com.jing.msc.cobweb.service.sys.DictItemService;
 import com.jing.msc.cobweb.service.sys.DictService;
@@ -19,7 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -82,35 +81,9 @@ public class DictServiceImpl extends ServiceImpl<DictMapper, Dict> implements Di
             }
         });
         itemService.logicDeleteByDictId(ids);
-        UpdateWrapper<Dict> wrapper = new UpdateWrapper<>();
-        wrapper.set("logic_del", 1);
-        wrapper.in("id", ids);
-        update(wrapper);
+        removeByIds(ids);
     }
 
-    @Override
-    public List<DictItem> getDictItemList(String dictCode) {
-        Assert.hasText(dictCode, "字典编码不能为空");
-        List<DictItem> dictItems = baseMapper.selectDictItemByCode(dictCode);
-        if (CollectionUtils.isNotEmpty(dictItems)) {
-            return dictItems;
-        }
-        return Collections.emptyList();
-    }
-
-    @Override
-    public List<DictItem> getDictItemList(long dictId) {
-        LambdaQueryWrapper<DictItem> wrapper = new LambdaQueryWrapper<>();
-        wrapper.select(DictItem::getId, DictItem::getParentId, DictItem::getVal, DictItem::getName, DictItem::getSort)
-                .eq(DictItem::getDictId, dictId)
-                .eq(DictItem::getLogicDel, 0)
-                .orderByAsc(DictItem::getSort);
-        List<DictItem> dictItems = itemService.list(wrapper);
-        if (CollectionUtils.isNotEmpty(dictItems)) {
-            return dictItems;
-        }
-        return Collections.emptyList();
-    }
 
     @Override
     public List<DictItem> getDictItemTree(String dictCode) {

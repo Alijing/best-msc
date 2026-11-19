@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TableName("sys_department")
-@Schema(name = "单位组织", description = "单位组织表实体类")
+@Schema(name = "Department", title = "单位组织", description = "单位组织表实体类")
 public class Department extends BaseModel {
 
     private static final long serialVersionUID = 5917832367289484375L;

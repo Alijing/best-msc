@@ -4,28 +4,29 @@ import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.jing.common.core.enums.ResultEnum;
 import com.jing.common.core.exception.BizException;
-import com.jing.common.core.util.SouthInterfaceUtils;
 import com.jing.common.core.util.StringUtils;
 import com.jing.msc.cobweb.dto.video.WhatsLinkRet;
 import com.jing.msc.cobweb.entity.video.TastePerformerRef;
 import com.jing.msc.cobweb.entity.video.VideoTaste;
-import com.jing.msc.cobweb.entity.video.vo.VideoTasteQueryRet;
-import com.jing.msc.cobweb.entity.video.vo.VideoTasteUpdate;
+import com.jing.msc.cobweb.vo.video.VideoTasteQueryRet;
+import com.jing.msc.cobweb.vo.video.VideoTasteUpdate;
 import com.jing.msc.cobweb.mapper.video.VideoTasteMapper;
 import com.jing.msc.cobweb.service.video.TastePerformerRefService;
 import com.jing.msc.cobweb.service.video.VideoTasteService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
+import org.springframework.web.client.RestClient;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -47,6 +48,12 @@ public class VideoTasteServiceImpl extends ServiceImpl<VideoTasteMapper, VideoTa
 
     @Resource(name = "tastePerformerRefService")
     private TastePerformerRefService refService;
+
+    private final RestClient whatsLinkRestClient;
+
+    public VideoTasteServiceImpl(@Qualifier("whatsLinkRestClient") RestClient whatsLinkRestClient) {
+        this.whatsLinkRestClient = whatsLinkRestClient;
+    }
 
     @Override
     public IPage<VideoTasteQueryRet> tastes(String number, Long performer, Integer rating, Integer status, Integer current,
@@ -129,8 +136,13 @@ public class VideoTasteServiceImpl extends ServiceImpl<VideoTasteMapper, VideoTa
             return video.getPreviewImg();
         }
 
-        WhatsLinkRet resp = SouthInterfaceUtils.sendHttpGet("https://whatslink.info/api/v1/link?url=" + video.getMagnetUri(),
-                null, WhatsLinkRet.class);
+        WhatsLinkRet resp = whatsLinkRestClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/api/v1/link")
+                        .queryParam("url", video.getMagnetUri())
+                        .build())
+                .retrieve()
+                .body(WhatsLinkRet.class);
         logger.info("whats link resp: {}", resp);
 
         if (Objects.nonNull(resp) && CollectionUtils.isNotEmpty(resp.getScreenshots())) {

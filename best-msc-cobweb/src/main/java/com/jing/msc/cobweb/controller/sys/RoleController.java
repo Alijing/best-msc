@@ -8,9 +8,7 @@ import com.jing.msc.cobweb.common.PageResult;
 import com.jing.common.core.base.R;
 import com.jing.common.log.aspect.WebLog;
 import com.jing.msc.cobweb.entity.sys.Role;
-import com.jing.msc.cobweb.entity.sys.vo.DictNode;
-import com.jing.msc.cobweb.entity.sys.vo.MenuSimpleInfo;
-import com.jing.msc.cobweb.entity.sys.vo.RoleInfo;
+import com.jing.msc.cobweb.vo.sys.*;
 import com.jing.msc.cobweb.service.sys.RoleService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -18,8 +16,8 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.util.Assert;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
-import javax.validation.Valid;
+import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -127,14 +125,24 @@ public class RoleController {
         return R.ok(nodes);
     }
 
-    @WebLog(description = "获取当前用户的菜单")
-    @Operation(summary = "获取当前用户的菜单")
-    @ApiOperationSupport(author = "Jing", order = 4)
+    @WebLog(description = "查询角色菜单权限")
+    @Operation(summary = "查询角色菜单权限", description = "返回全量菜单树，并用 checked / permissions 回显该角色已授权数据；操作权限字典走 /sys/dict/data/{code}")
+    @ApiOperationSupport(author = "Jing", order = 8)
     @GetMapping("/menu/ref/{roleId}")
-    public R<List<MenuSimpleInfo>> menuRoleRef(@PathVariable("roleId") Long roleId,
-                                                @RequestParam(value = "permission", required = false) Boolean permission) {
+    public R<List<RoleMenuTreeNode>> menuRoleRef(@PathVariable("roleId") Long roleId) {
         Assert.notNull(roleId, "角色id不能为空");
-        return R.ok(service.roleMenuRef(roleId, permission));
+        return R.ok(service.roleMenuPermission(roleId));
+    }
+
+    @WebLog(description = "给角色设置菜单及权限")
+    @Operation(summary = "给角色设置菜单及权限", description = "全量覆盖：req 为空则清空；permissions 为数组，如 [\"query\",\"add\"]，空/null 表示仅菜单可见")
+    @ApiOperationSupport(author = "Jing", order = 9)
+    @PutMapping("/menu/ref/{roleId}")
+    public R<Boolean> assignMenuPermission(@PathVariable("roleId") Long roleId,
+                                           @RequestBody(required = false) List<RoleMenuPerm> req) {
+        Assert.notNull(roleId, "角色id不能为空");
+        boolean ok = service.assignMenuPermission(roleId, req);
+        return ok ? R.ok(true) : R.fail(500, "设置菜单权限失败");
     }
 
 }

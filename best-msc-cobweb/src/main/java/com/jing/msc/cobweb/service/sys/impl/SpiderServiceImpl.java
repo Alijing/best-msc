@@ -4,13 +4,13 @@ import cn.hutool.core.lang.Assert;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.jing.common.core.enums.ResultEnum;
 import com.jing.common.core.exception.BizException;
 import com.jing.msc.cobweb.entity.sys.*;
-import com.jing.msc.cobweb.entity.sys.vo.SpiderInfo;
-import com.jing.msc.cobweb.entity.sys.vo.SpiderQueryParam;
+import com.jing.msc.cobweb.vo.sys.SpiderInfo;
+import com.jing.msc.cobweb.vo.sys.SpiderQueryParam;
 import com.jing.msc.cobweb.mapper.sys.SpiderMapper;
 import com.jing.msc.cobweb.service.sys.DepartmentService;
 import com.jing.msc.cobweb.service.sys.RoleService;
@@ -24,7 +24,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -39,7 +39,6 @@ import java.util.stream.Collectors;
  * @description :
  */
 @Service(value = "spiderService")
-@Transactional(rollbackFor = Exception.class)
 public class SpiderServiceImpl extends ServiceImpl<SpiderMapper, Spider> implements SpiderService {
 
     private final Logger logger = LoggerFactory.getLogger(SpiderServiceImpl.class);
@@ -118,6 +117,7 @@ public class SpiderServiceImpl extends ServiceImpl<SpiderMapper, Spider> impleme
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public boolean spiderSaveOrUpdate(SpiderInfo target) {
         Spider spider = new Spider();
         if (!Objects.isNull(target.getId())) {
@@ -138,6 +138,7 @@ public class SpiderServiceImpl extends ServiceImpl<SpiderMapper, Spider> impleme
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public boolean delete(List<Long> ids) {
         Assert.notNull(ids, "请选择需要删除的用户");
         Assert.isTrue(UserUtil.hasRole("ADMIN"), "【管理员】权限才能删除");

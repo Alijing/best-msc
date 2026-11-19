@@ -1,48 +1,33 @@
 package com.jing.common.core.serialize;
 
-import com.alibaba.fastjson.serializer.JSONSerializer;
-import com.alibaba.fastjson.serializer.SerializeWriter;
-import com.alibaba.fastjson.serializer.SerializerFeature;
-import com.alibaba.fastjson.serializer.ToStringSerializer;
+import com.alibaba.fastjson2.JSONWriter;
+import com.alibaba.fastjson2.writer.ObjectWriter;
 
-import java.io.IOException;
 import java.lang.reflect.Type;
 
 /**
- * @author : jing
- * @projectName : best-msc
- * @packageName : com.jing.common.swagger.serialize
- * @date : 2021/4/25 17:26
- * @description :
+ * Long 超过 15 位时序列化为字符串，避免前端精度丢失。
  */
-public class JsonLongSerializer extends ToStringSerializer {
+public class JsonLongSerializer implements ObjectWriter<Object> {
 
-    public final static JsonLongSerializer instance = new JsonLongSerializer();
-
-    public JsonLongSerializer() {
-    }
+    public static final JsonLongSerializer instance = new JsonLongSerializer();
 
     @Override
-    public void write(JSONSerializer serializer, Object object, Object fieldName, Type fieldType, int features) throws IOException {
-        SerializeWriter out = serializer.out;
+    public void write(JSONWriter jsonWriter, Object object, Object fieldName, Type fieldType, long features) {
         if (object == null) {
-            out.writeNull(SerializerFeature.WriteNullNumberAsZero);
-        } else {
-            String strVal = object.toString();
-            if (object instanceof Long) {
-                long value = (Long) object;
-                if (strVal.length() >= 16) {
-                    out.writeString(strVal);
-                } else {
-                    out.writeLong(value);
-                }
-                if (out.isEnabled(SerializerFeature.WriteClassName) && value <= 2147483647L && value >= -2147483648L && fieldType != Long.class && fieldType != Long.TYPE) {
-                    out.write(76);
-                }
-            } else {
-                out.writeString(strVal);
-            }
+            jsonWriter.writeNumberNull();
+            return;
         }
+        if (object instanceof Long) {
+            long value = (Long) object;
+            String strVal = Long.toString(value);
+            if (strVal.length() >= 16) {
+                jsonWriter.writeString(strVal);
+            } else {
+                jsonWriter.writeInt64(value);
+            }
+            return;
+        }
+        jsonWriter.writeString(object.toString());
     }
-
 }

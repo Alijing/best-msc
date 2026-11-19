@@ -5,8 +5,8 @@ import com.jing.common.core.exception.BizException;
 import com.jing.common.core.util.JsonUtils;
 import com.jing.msc.cobweb.entity.socket.InfoText;
 
-import javax.websocket.RemoteEndpoint;
-import javax.websocket.Session;
+import jakarta.websocket.RemoteEndpoint;
+import jakarta.websocket.Session;
 import java.time.LocalDateTime;
 import java.time.Period;
 import java.util.LinkedList;

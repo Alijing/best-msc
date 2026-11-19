@@ -6,7 +6,7 @@ import com.github.xiaoymin.knife4j.annotations.ApiSupport;
 import com.jing.common.log.aspect.WebLog;
 import com.jing.msc.cobweb.common.PageResult;
 import com.jing.common.core.base.R;
-import com.jing.msc.cobweb.entity.sys.vo.DictNode;
+import com.jing.msc.cobweb.vo.sys.DictNode;
 import com.jing.msc.cobweb.entity.video.VideoPerformer;
 import com.jing.msc.cobweb.service.video.VideoPerformerService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -15,7 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 
 /**

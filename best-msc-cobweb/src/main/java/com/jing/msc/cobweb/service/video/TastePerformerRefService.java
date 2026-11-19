@@ -1,6 +1,6 @@
 package com.jing.msc.cobweb.service.video;
 
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 import com.jing.msc.cobweb.entity.video.TastePerformerRef;
 
 import java.util.List;

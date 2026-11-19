@@ -1,10 +1,10 @@
 package com.jing.msc.cobweb.service.sys;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 import com.jing.msc.cobweb.entity.sys.Spider;
-import com.jing.msc.cobweb.entity.sys.vo.SpiderInfo;
-import com.jing.msc.cobweb.entity.sys.vo.SpiderQueryParam;
+import com.jing.msc.cobweb.vo.sys.SpiderInfo;
+import com.jing.msc.cobweb.vo.sys.SpiderQueryParam;
 
 import java.util.List;
 

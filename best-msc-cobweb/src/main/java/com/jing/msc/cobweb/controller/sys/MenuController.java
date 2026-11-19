@@ -5,13 +5,15 @@ import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.github.xiaoymin.knife4j.annotations.ApiSupport;
 import com.jing.common.core.base.R;
 import com.jing.common.log.aspect.WebLog;
-import com.jing.msc.cobweb.entity.sys.vo.*;
+import com.jing.msc.cobweb.service.sys.MenuQueryService;
 import com.jing.msc.cobweb.service.sys.MenuService;
+import com.jing.msc.cobweb.vo.sys.MenuUpdate;
+import com.jing.msc.cobweb.vo.sys.PathCheckResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 
 /**
@@ -30,6 +32,9 @@ public class MenuController {
 
     @Resource(name = "menuService")
     private MenuService service;
+
+    @Resource(name = "menuQueryService")
+    private MenuQueryService queryService;
 
     @WebLog(description = "查询所有菜单信息")
     @Operation(summary = "查询所有菜单信息")
@@ -71,12 +76,22 @@ public class MenuController {
         return R.ok(service.deleteMenu(ids));
     }
 
+    @WebLog(description = "校验菜单路径是否唯一")
+    @Operation(summary = "校验菜单路径是否唯一")
+    @ApiOperationSupport(author = "Jing", order = 8)
+    @GetMapping("/path/check")
+    public R<PathCheckResult> checkPath(@RequestParam("path") String path,
+                                        @RequestParam(value = "excludeId", required = false) Long excludeId) {
+        PathCheckResult result = service.checkPathAvailable(path, excludeId);
+        return R.ok(result.usable() ? "路径可用" : result.message(), result);
+    }
+
     @WebLog(description = "获取当前用户的菜单")
     @Operation(summary = "获取当前用户的菜单")
     @ApiOperationSupport(author = "Jing", order = 4)
     @GetMapping("/current/user")
     public R currentUserMenu() {
-        return R.ok(service.currentUserMenu());
+        return R.ok(queryService.currentUserMenu());
     }
 
     @WebLog(description = "查询所有菜单简单信息")
@@ -86,7 +101,7 @@ public class MenuController {
     public R simpleList(@RequestParam(value = "all", required = false) boolean all,
                        @RequestParam(value = "current", required = false) boolean current,
                        @RequestParam(value = "permission", required = false) boolean permission) {
-        return R.ok(service.simpleInfo(all, current, permission));
+        return R.ok(queryService.simpleInfo(all, current, permission));
     }
 
     @WebLog(description = "查询当前登录人菜单权限")
@@ -94,30 +109,7 @@ public class MenuController {
     @ApiOperationSupport(author = "Jing", order = 7)
     @GetMapping("/current/permission")
     public R currentPermission() {
-        return R.ok(service.currentPermission());
+        return R.ok(queryService.currentPermission());
     }
-
-
-    // ----------------------------------------------------------------------------------------------------------------
-
-    @WebLog(description = "获取当前用户的菜单")
-    @Operation(summary = "获取当前用户的菜单")
-    @ApiOperationSupport(author = "Jing", order = 99)
-    @GetMapping("/info/add")
-    public R add() {
-        service.initMenu();
-        return R.ok();
-    }
-
-
-    @WebLog(description = "获取当前用户的菜单")
-    @Operation(summary = "获取当前用户的菜单")
-    @ApiOperationSupport(author = "Jing", order = 99)
-    @GetMapping("/info/i18n")
-    public R i18n() {
-        service.initI18n();
-        return R.ok();
-    }
-
 
 }

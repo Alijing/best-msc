@@ -3,8 +3,8 @@ package com.jing.msc.cobweb.mapper.sys;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.jing.msc.cobweb.entity.sys.Department;
-import com.jing.msc.cobweb.entity.sys.vo.DepartmentNode;
-import com.jing.msc.cobweb.entity.sys.vo.DepartmentQuery;
+import com.jing.msc.cobweb.vo.sys.DepartmentNode;
+import com.jing.msc.cobweb.vo.sys.DepartmentQuery;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;

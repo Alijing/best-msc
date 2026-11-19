@@ -331,10 +331,10 @@ Temporary Items
 
 .vscode
 
+# 本地密钥配置（勿提交）
+**/application-local.yml
+**/application-local.yaml
+**/application-local.properties
 
-logs/
 /best-msc-cobweb/src/test/
-filed.sql
 update.sql
-samp.*
-task.json

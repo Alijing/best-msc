@@ -1,6 +1,6 @@
 package com.jing.msc.cobweb.vo;
 
-import com.jing.msc.cobweb.entity.sys.vo.MenuNode;
+import com.jing.msc.cobweb.vo.sys.MenuNode;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
