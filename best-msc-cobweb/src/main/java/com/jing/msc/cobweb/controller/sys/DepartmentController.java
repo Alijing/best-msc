@@ -4,13 +4,15 @@ package com.jing.msc.cobweb.controller.sys;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.github.xiaoymin.knife4j.annotations.ApiSupport;
-import com.jing.msc.cobweb.common.PageResult;
 import com.jing.common.core.base.R;
 import com.jing.common.log.aspect.WebLog;
+import com.jing.common.log.oper.annotation.OperLog;
+import com.jing.common.log.oper.annotation.OperType;
+import com.jing.msc.cobweb.common.PageResult;
 import com.jing.msc.cobweb.entity.sys.Department;
+import com.jing.msc.cobweb.service.sys.DepartmentService;
 import com.jing.msc.cobweb.vo.sys.DepartmentNode;
 import com.jing.msc.cobweb.vo.sys.DepartmentQuery;
-import com.jing.msc.cobweb.service.sys.DepartmentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.apache.commons.collections4.CollectionUtils;
@@ -44,6 +46,7 @@ public class DepartmentController {
     private DepartmentService service;
 
     @WebLog(description = "查询单位组织信息")
+    @OperLog(module = "部门", title = "查询单位组织信息", type = OperType.QUERY)
     @Operation(summary = "查询单位组织信息")
     @ApiOperationSupport(author = "Jing", order = 1)
     @PostMapping("/list")
@@ -56,6 +59,7 @@ public class DepartmentController {
     }
 
     @WebLog(description = "查询单位组织简单信息")
+    @OperLog(module = "部门", title = "查询单位组织简单信息", type = OperType.QUERY)
     @Operation(summary = "查询单位组织简单信息")
     @ApiOperationSupport(author = "Jing", order = 1)
     @GetMapping("/simple/list")
@@ -69,6 +73,7 @@ public class DepartmentController {
 
 
     @WebLog(description = "新增或编辑单位组织信息")
+    @OperLog(module = "部门", title = "新增或编辑单位组织信息", type = OperType.UPDATE)
     @Operation(summary = "新增或编辑单位组织信息")
     @ApiOperationSupport(author = "Jing", order = 1)
     @PostMapping("/update")
@@ -81,6 +86,7 @@ public class DepartmentController {
     }
 
     @WebLog(description = "删除单位组织信息")
+    @OperLog(module = "部门", title = "删除单位组织信息", type = OperType.DELETE)
     @Operation(summary = "删除单位组织信息")
     @ApiOperationSupport(author = "Jing", order = 1)
     @PostMapping("/del")

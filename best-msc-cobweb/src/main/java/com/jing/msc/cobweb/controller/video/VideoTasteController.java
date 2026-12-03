@@ -4,13 +4,15 @@ package com.jing.msc.cobweb.controller.video;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.github.xiaoymin.knife4j.annotations.ApiSupport;
-import com.jing.common.log.aspect.WebLog;
-import com.jing.msc.cobweb.common.PageResult;
 import com.jing.common.core.base.R;
+import com.jing.common.log.aspect.WebLog;
+import com.jing.common.log.oper.annotation.OperLog;
+import com.jing.common.log.oper.annotation.OperType;
+import com.jing.msc.cobweb.common.PageResult;
 import com.jing.msc.cobweb.controller.book.NovelController;
+import com.jing.msc.cobweb.service.video.VideoTasteService;
 import com.jing.msc.cobweb.vo.video.VideoTasteQueryRet;
 import com.jing.msc.cobweb.vo.video.VideoTasteUpdate;
-import com.jing.msc.cobweb.service.video.VideoTasteService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
@@ -40,6 +42,7 @@ public class VideoTasteController {
     private VideoTasteService tasteService;
 
     @WebLog(description = "查询所有 Taste 视频列表")
+    @OperLog(module = "视频", title = "查询所有 Taste 视频列表", type = OperType.QUERY)
     @Operation(summary = "查询所有 Taste 视频列表")
     @ApiOperationSupport(author = "Jing", order = 1)
     @GetMapping("/list")
@@ -55,6 +58,7 @@ public class VideoTasteController {
     }
 
     @WebLog(description = "新增 Taste 视频")
+    @OperLog(module = "视频", title = "新增 Taste 视频", type = OperType.INSERT)
     @Operation(summary = "新增 Taste 视频")
     @ApiOperationSupport(author = "Jing", order = 2)
     @PostMapping("/info")
@@ -63,6 +67,7 @@ public class VideoTasteController {
     }
 
     @WebLog(description = "修改 Taste 视频")
+    @OperLog(module = "视频", title = "修改 Taste 视频", type = OperType.UPDATE)
     @Operation(summary = "修改 Taste 视频")
     @ApiOperationSupport(author = "Jing", order = 3)
     @PutMapping("/info")
@@ -71,6 +76,7 @@ public class VideoTasteController {
     }
 
     @WebLog(description = "查询 Taste 视频")
+    @OperLog(module = "视频", title = "查询 Taste 视频", type = OperType.QUERY)
     @Operation(summary = "查询 Taste 视频")
     @ApiOperationSupport(author = "Jing", order = 4)
     @GetMapping("/info/{id}")
@@ -80,6 +86,7 @@ public class VideoTasteController {
 
 
     @WebLog(description = "删除 Taste 视频")
+    @OperLog(module = "视频", title = "删除 Taste 视频", type = OperType.DELETE)
     @Operation(summary = "删除 Taste 视频")
     @ApiOperationSupport(author = "Jing", order = 5)
     @DeleteMapping("/info")
@@ -88,6 +95,7 @@ public class VideoTasteController {
     }
 
     @WebLog(description = "校验 Taste 车牌号 是否唯一")
+    @OperLog(module = "视频", title = "校验 Taste 车牌号是否唯一", type = OperType.QUERY)
     @Operation(summary = "校验 Taste 车牌号 是否唯一")
     @ApiOperationSupport(author = "Jing", order = 6)
     @GetMapping("/number/valid")
@@ -97,6 +105,7 @@ public class VideoTasteController {
     }
 
     @WebLog(description = "获取视频缩略图")
+    @OperLog(module = "视频", title = "获取视频缩略图", type = OperType.QUERY)
     @Operation(summary = "获取视频缩略图")
     @ApiOperationSupport(author = "Jing", order = 7)
     @GetMapping("/preview/{id}")

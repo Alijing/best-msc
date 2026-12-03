@@ -1,15 +1,14 @@
 package com.jing.msc.cobweb.controller.book;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.github.xiaoymin.knife4j.annotations.ApiSupport;
-import com.jing.common.log.aspect.WebLog;
 import com.jing.common.core.base.R;
-import com.jing.msc.cobweb.entity.book.NovelChapter;
+import com.jing.common.log.aspect.WebLog;
+import com.jing.common.log.oper.annotation.OperLog;
+import com.jing.common.log.oper.annotation.OperType;
 import com.jing.msc.cobweb.entity.book.Novel;
-import com.jing.msc.cobweb.vo.NovelVo;
-import com.jing.msc.cobweb.service.book.NovelChapterService;
 import com.jing.msc.cobweb.service.book.NovelService;
+import com.jing.msc.cobweb.vo.NovelVo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
@@ -17,7 +16,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 
@@ -39,10 +37,8 @@ public class NovelController {
     @Autowired
     private NovelService novelService;
 
-    @Resource
-    private NovelChapterService chapterService;
-
     @WebLog(description = "查询所有小说信息")
+    @OperLog(module = "小说", title = "查询所有小说信息", type = OperType.QUERY)
     @Operation(summary = "查询所有小说信息")
     @ApiOperationSupport(author = "Jing", order = 1)
     @GetMapping("/list")
@@ -58,6 +54,8 @@ public class NovelController {
         return novelService.novels(novelVo);
     }
 
+    @WebLog(description = "通过 ID 查询小说信息")
+    @OperLog(module = "小说", title = "通过 ID 查询小说信息", type = OperType.QUERY)
     @Operation(summary = "通过 ID 查询小说信息")
     @ApiOperationSupport(author = "Jing", order = 2)
     @GetMapping("info/{novelId}")
@@ -65,6 +63,8 @@ public class NovelController {
         return R.ok(novelService.getById(novelId));
     }
 
+    @WebLog(description = "新增小说信息")
+    @OperLog(module = "小说", title = "新增小说信息", type = OperType.INSERT)
     @Operation(summary = "新增小说信息")
     @ApiOperationSupport(author = "Jing", order = 2)
     @PostMapping("info")
@@ -73,6 +73,8 @@ public class NovelController {
         return save ? R.ok(novel.getId()) : R.fail(500, "新增失败");
     }
 
+    @WebLog(description = "编辑小说信息")
+    @OperLog(module = "小说", title = "编辑小说信息", type = OperType.UPDATE)
     @Operation(summary = "编辑小说信息")
     @ApiOperationSupport(author = "Jing", order = 2)
     @PutMapping("info")
@@ -82,6 +84,7 @@ public class NovelController {
     }
 
     @WebLog(description = "批量删除小说信息")
+    @OperLog(module = "小说", title = "批量删除小说信息", type = OperType.DELETE)
     @Operation(summary = "批量删除小说信息")
     @ApiOperationSupport(author = "Jing", order = 3)
     @DeleteMapping("info")
@@ -89,18 +92,15 @@ public class NovelController {
         return novelService.batchDelete(ids);
     }
 
+    @WebLog(description = "下载小说", logResponse = false)
+    @OperLog(module = "小说", title = "下载小说", type = OperType.EXPORT, saveResponse = false)
     @GetMapping("download/{novelId}")
     public void download(@PathVariable("novelId") Long novelId, HttpServletResponse response) {
         novelService.download(novelId, response);
     }
 
-    @GetMapping("chapter/size/{novelId}")
-    public R<Long> chapterSize(@PathVariable("novelId") Long novelId) {
-        QueryWrapper<NovelChapter> wrapper = new QueryWrapper<>();
-        wrapper.eq("novel_id", novelId);
-        return R.ok(chapterService.count(wrapper));
-    }
-
+    @WebLog(description = "获取小说字典")
+    @OperLog(module = "小说", title = "获取小说字典", type = OperType.QUERY)
     @GetMapping("dict")
     public R<List<Novel>> dict() {
         return R.ok(novelService.list());

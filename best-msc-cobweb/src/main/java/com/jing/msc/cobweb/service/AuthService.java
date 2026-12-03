@@ -76,6 +76,7 @@ public class AuthService {
     private final LoginUserRebuilderImpl loginUserRebuilder;
     private final MenuQueryService menuQueryService;
     private final RedisUtil redisUtil;
+    private final AuthAuditService authAuditService;
 
     // ============== 登录 ==============
 
@@ -90,62 +91,68 @@ public class AuthService {
     public LoginResponse login(LoginRequest dto, String clientIp) {
         long t0 = System.currentTimeMillis();
         log.info("[AUTH-LOGIN] ▶ 收到登录请求 username={}, ip={}", dto.account(), clientIp);
+        try {
+            // 1) 查用户
+            Spider spider = spiderMapper.selectOne(
+                    Wrappers.<Spider>lambdaQuery()
+                            .eq(Spider::getAccount, dto.account())
+            );
+            if (spider == null) {
+                log.info("[AUTH-LOGIN] ✗ 用户不存在 username={}, 耗时={}ms", dto.account(), System.currentTimeMillis() - t0);
+                throw new BizException(MSG_BAD_CREDENTIALS);
+            }
+            log.info("[AUTH-LOGIN] ✓ 命中用户 userId={}, nickname={}, status={}",
+                    spider.getId(), spider.getName(), spider.getStatus());
 
-        // 1) 查用户
-        Spider spider = spiderMapper.selectOne(
-                Wrappers.<Spider>lambdaQuery()
-                        .eq(Spider::getAccount, dto.account())
-        );
-        if (spider == null) {
-            log.info("[AUTH-LOGIN] ✗ 用户不存在 username={}, 耗时={}ms", dto.account(), System.currentTimeMillis() - t0);
-            throw new BizException(MSG_BAD_CREDENTIALS);
+            // 2) 状态校验（status=1 正常，status=0 禁用）
+            if (spider.getStatus() != null && spider.getStatus() == 0) {
+                log.info("[AUTH-LOGIN] ✗ 账号已禁用 userId={}, 耗时={}ms", spider.getId(), System.currentTimeMillis() - t0);
+                throw new BizException(BizException.CODE_FORBIDDEN, MSG_DISABLED);
+            }
+
+            // 3) 锁定校验
+            if (spider.getPwdLockUntil() != null && spider.getPwdLockUntil().isAfter(LocalDateTime.now())) {
+                log.info("[AUTH-LOGIN] ✗ 账号被锁定 userId={}, 解锁时间={}, 耗时={}ms",
+                        spider.getId(), spider.getPwdLockUntil(), System.currentTimeMillis() - t0);
+                throw new BizException(BizException.CODE_FORBIDDEN, MSG_LOCKED);
+            }
+
+            // 4) 密码校验（密码错误时累计失败次数，达到阈值自动锁定）
+            if (!PasswordUtil.matches(dto.password(), spider.getPassword())) {
+                log.info("[AUTH-LOGIN] ✗ 密码错误 userId={}, 耗时={}ms", spider.getId(), System.currentTimeMillis() - t0);
+                onPasswordFail(spider.getId());
+                throw new BizException(MSG_BAD_CREDENTIALS);
+            }
+            log.info("[AUTH-LOGIN] ✓ 密码校验通过 userId={}", spider.getId());
+            onPasswordSuccess(spider.getId());
+
+            // 5) 加载角色 / 权限 / 菜单
+            LoginUser loginUser = loginUserRebuilder.buildLoginUser(spider);
+            log.info("[AUTH-LOGIN] ✓ 加载登录态 roles={}, perms={}",
+                    loginUser.getRoles(), loginUser.getPerms());
+
+            // 6) 签发 token 并写入 Redis
+            String token = tokenService.createToken(loginUser);
+            log.info("[AUTH-LOGIN] ✓ 签发 token token={}, userId={}", TokenMask.mask(token), spider.getId());
+
+            // 7) 异步更新最后登录信息
+            updateLastLoginAsync(spider.getId(), clientIp);
+
+            // 8) 装配 LoginResponse
+            LoginResponse vo = buildLoginVO(loginUser, token);
+            long cost = System.currentTimeMillis() - t0;
+            log.info("[AUTH-LOGIN] ✔ 登录成功 userId={}, username={}, roles={}, perms={}个, menus={}个, 总耗时={}ms",
+                    vo.getUserId(), vo.getUsername(),
+                    vo.getRoles() == null ? 0 : vo.getRoles().size(),
+                    vo.getPerms() == null ? 0 : vo.getPerms().size(),
+                    vo.getMenus() == null ? 0 : countTree(vo.getMenus()),
+                    cost);
+            authAuditService.loginSuccess(vo, clientIp, cost);
+            return vo;
+        } catch (BizException ex) {
+            authAuditService.loginFail(dto.account(), clientIp, ex.getMessage(), System.currentTimeMillis() - t0);
+            throw ex;
         }
-        log.info("[AUTH-LOGIN] ✓ 命中用户 userId={}, nickname={}, status={}",
-                spider.getId(), spider.getName(), spider.getStatus());
-
-        // 2) 状态校验（status=1 正常，status=0 禁用）
-        if (spider.getStatus() != null && spider.getStatus() == 0) {
-            log.info("[AUTH-LOGIN] ✗ 账号已禁用 userId={}, 耗时={}ms", spider.getId(), System.currentTimeMillis() - t0);
-            throw new BizException(BizException.CODE_FORBIDDEN, MSG_DISABLED);
-        }
-
-        // 3) 锁定校验
-        if (spider.getPwdLockUntil() != null && spider.getPwdLockUntil().isAfter(LocalDateTime.now())) {
-            log.info("[AUTH-LOGIN] ✗ 账号被锁定 userId={}, 解锁时间={}, 耗时={}ms",
-                    spider.getId(), spider.getPwdLockUntil(), System.currentTimeMillis() - t0);
-            throw new BizException(BizException.CODE_FORBIDDEN, MSG_LOCKED);
-        }
-
-        // 4) 密码校验（密码错误时累计失败次数，达到阈值自动锁定）
-        if (!PasswordUtil.matches(dto.password(), spider.getPassword())) {
-            log.info("[AUTH-LOGIN] ✗ 密码错误 userId={}, 耗时={}ms", spider.getId(), System.currentTimeMillis() - t0);
-            onPasswordFail(spider.getId());
-            throw new BizException(MSG_BAD_CREDENTIALS);
-        }
-        log.info("[AUTH-LOGIN] ✓ 密码校验通过 userId={}", spider.getId());
-        onPasswordSuccess(spider.getId());
-
-        // 5) 加载角色 / 权限 / 菜单
-        LoginUser loginUser = loginUserRebuilder.buildLoginUser(spider);
-        log.info("[AUTH-LOGIN] ✓ 加载登录态 roles={}, perms={}",
-                loginUser.getRoles(), loginUser.getPerms());
-
-        // 6) 签发 token 并写入 Redis
-        String token = tokenService.createToken(loginUser);
-        log.info("[AUTH-LOGIN] ✓ 签发 token token={}, userId={}", TokenMask.mask(token), spider.getId());
-
-        // 7) 异步更新最后登录信息
-        updateLastLoginAsync(spider.getId(), clientIp);
-
-        // 8) 装配 LoginResponse
-        LoginResponse vo = buildLoginVO(loginUser, token);
-        log.info("[AUTH-LOGIN] ✔ 登录成功 userId={}, username={}, roles={}, perms={}个, menus={}个, 总耗时={}ms",
-                vo.getUserId(), vo.getUsername(),
-                vo.getRoles() == null ? 0 : vo.getRoles().size(),
-                vo.getPerms() == null ? 0 : vo.getPerms().size(),
-                vo.getMenus() == null ? 0 : countTree(vo.getMenus()),
-                System.currentTimeMillis() - t0);
-        return vo;
     }
 
     // ============== 退出 ==============
@@ -153,8 +160,18 @@ public class AuthService {
     /**
      * 退出登录
      */
-    public void logout(String token) {
+    public void logout(String token, String clientIp) {
+        long t0 = System.currentTimeMillis();
+        LoginUser user = null;
+        try {
+            if (token != null && !token.isBlank()) {
+                user = tokenService.verify(token);
+            }
+        } catch (Exception ex) {
+            log.warn("[AUTH-LOGOUT] 解析 token 失败，仍继续退出: {}", ex.getMessage());
+        }
         tokenService.logout(token);
+        authAuditService.logout(user, clientIp, System.currentTimeMillis() - t0);
         log.info("用户退出：token={}", TokenMask.mask(token));
     }
 

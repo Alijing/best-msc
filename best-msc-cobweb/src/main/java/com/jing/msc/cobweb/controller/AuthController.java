@@ -2,6 +2,9 @@ package com.jing.msc.cobweb.controller;
 
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.jing.common.core.base.R;
+import com.jing.common.log.aspect.WebLog;
+import com.jing.common.log.oper.annotation.OperLog;
+import com.jing.common.log.oper.annotation.OperType;
 import com.jing.msc.cobweb.common.UserContext;
 import com.jing.msc.cobweb.dto.LoginRequest;
 import com.jing.msc.cobweb.service.AuthService;
@@ -31,6 +34,8 @@ import jakarta.validation.Valid;
  *   <li>POST /logout       用户退出</li>
  *   <li>POST /auth/refresh 主动刷新登录态</li>
  * </ul>
+ * <p>
+ * 登录/退出的安全审计由 {@link AuthService} 内 {@code AuthAuditService} 单独落库，不使用 {@code @OperLog}。
  *
  * @author jing
  */
@@ -49,6 +54,7 @@ public class AuthController {
     /**
      * 用户登录
      */
+    @WebLog(description = "用户登录", logRequest = false, logResponse = false)
     @Operation(summary = "用户登录", description = "根据用户名密码登录，登录成功返回 token、用户信息、角色、权限和菜单树")
     @ApiOperationSupport(order = 1)
     @PostMapping("/login")
@@ -67,13 +73,15 @@ public class AuthController {
     /**
      * 用户退出
      */
+    @WebLog(description = "用户退出", logRequest = false)
     @Operation(summary = "用户退出", description = "使当前 token 失效并清除登录态")
     @ApiOperationSupport(order = 2)
     @PostMapping("/logout")
     public R logout(HttpServletRequest request) {
         String token = extractToken(request);
+        String clientIp = resolveClientIp(request);
         log.info("[AUTH-CTRL] ▶ 退出入口 token={}", token == null ? "<空>" : TokenMask.mask(token));
-        authService.logout(token);
+        authService.logout(token, clientIp);
         log.info("[AUTH-CTRL] ✔ 退出完成");
         return R.ok();
     }
@@ -83,6 +91,8 @@ public class AuthController {
      * <p>
      * 该接口需要鉴权（路径不排除），调用方必须携带有效 token。
      */
+    @WebLog(description = "刷新登录态", logResponse = false)
+    @OperLog(module = "认证", title = "刷新登录态", type = OperType.QUERY, saveResponse = false)
     @Operation(summary = "刷新登录态", description = "拉取当前用户的最新 roles / perms / menus / userInfo，token 不变")
     @ApiOperationSupport(order = 3)
     @GetMapping("/auth/refresh")

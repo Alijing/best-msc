@@ -2,6 +2,9 @@ package com.jing.msc.cobweb.controller;
 
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.jing.common.core.base.R;
+import com.jing.common.log.aspect.WebLog;
+import com.jing.common.log.oper.annotation.OperLog;
+import com.jing.common.log.oper.annotation.OperType;
 import com.jing.msc.cobweb.common.UserContext;
 import com.jing.msc.cobweb.vo.LoginUser;
 import com.jing.msc.cobweb.service.TokenService;
@@ -40,6 +43,8 @@ public class AdminAuthController {
      * @param targetUserId 被踢用户的 userId
      * @return 操作结果
      */
+    @WebLog(description = "踢人下线")
+    @OperLog(module = "管理员鉴权", title = "踢人下线", type = OperType.OTHER)
     @Operation(summary = "踢人下线（强制登出）", description = "管理员让指定用户的所有在线会话立即失效；不能踢出自己")
     @ApiOperationSupport(order = 1)
     @PostMapping("/users/{userId}/kickOut")

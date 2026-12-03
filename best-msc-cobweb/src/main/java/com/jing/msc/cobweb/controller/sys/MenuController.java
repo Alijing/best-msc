@@ -5,6 +5,8 @@ import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.github.xiaoymin.knife4j.annotations.ApiSupport;
 import com.jing.common.core.base.R;
 import com.jing.common.log.aspect.WebLog;
+import com.jing.common.log.oper.annotation.OperLog;
+import com.jing.common.log.oper.annotation.OperType;
 import com.jing.msc.cobweb.service.sys.MenuQueryService;
 import com.jing.msc.cobweb.service.sys.MenuService;
 import com.jing.msc.cobweb.vo.sys.MenuUpdate;
@@ -37,6 +39,7 @@ public class MenuController {
     private MenuQueryService queryService;
 
     @WebLog(description = "查询所有菜单信息")
+    @OperLog(module = "菜单", title = "查询所有菜单信息", type = OperType.QUERY)
     @Operation(summary = "查询所有菜单信息")
     @ApiOperationSupport(author = "Jing", order = 5)
     @GetMapping("/info/tree")
@@ -45,6 +48,7 @@ public class MenuController {
     }
 
     @WebLog(description = "查询菜单详情")
+    @OperLog(module = "菜单", title = "查询菜单详情", type = OperType.QUERY)
     @Operation(summary = "查询菜单详情")
     @ApiOperationSupport(author = "Jing", order = 4)
     @GetMapping("/info/{id}")
@@ -53,6 +57,7 @@ public class MenuController {
     }
 
     @WebLog(description = "新增菜单")
+    @OperLog(module = "菜单", title = "新增菜单", type = OperType.INSERT)
     @Operation(summary = "新增菜单")
     @ApiOperationSupport(author = "Jing", order = 1)
     @PostMapping("/info")
@@ -61,6 +66,7 @@ public class MenuController {
     }
 
     @WebLog(description = "编辑菜单")
+    @OperLog(module = "菜单", title = "编辑菜单", type = OperType.UPDATE)
     @Operation(summary = "编辑菜单")
     @ApiOperationSupport(author = "Jing", order = 2)
     @PutMapping("/info")
@@ -69,6 +75,7 @@ public class MenuController {
     }
 
     @WebLog(description = "删除菜单")
+    @OperLog(module = "菜单", title = "删除菜单", type = OperType.DELETE)
     @Operation(summary = "删除菜单")
     @ApiOperationSupport(author = "Jing", order = 3)
     @DeleteMapping("/info")
@@ -77,6 +84,7 @@ public class MenuController {
     }
 
     @WebLog(description = "校验菜单路径是否唯一")
+    @OperLog(module = "菜单", title = "校验菜单路径是否唯一", type = OperType.QUERY)
     @Operation(summary = "校验菜单路径是否唯一")
     @ApiOperationSupport(author = "Jing", order = 8)
     @GetMapping("/path/check")
@@ -87,6 +95,7 @@ public class MenuController {
     }
 
     @WebLog(description = "获取当前用户的菜单")
+    @OperLog(module = "菜单", title = "获取当前用户的菜单", type = OperType.QUERY)
     @Operation(summary = "获取当前用户的菜单")
     @ApiOperationSupport(author = "Jing", order = 4)
     @GetMapping("/current/user")
@@ -95,6 +104,7 @@ public class MenuController {
     }
 
     @WebLog(description = "查询所有菜单简单信息")
+    @OperLog(module = "菜单", title = "查询所有菜单简单信息", type = OperType.QUERY)
     @Operation(summary = "查询所有菜单简单信息")
     @ApiOperationSupport(author = "Jing", order = 6)
     @GetMapping("/info/simple")
@@ -105,6 +115,7 @@ public class MenuController {
     }
 
     @WebLog(description = "查询当前登录人菜单权限")
+    @OperLog(module = "菜单", title = "查询当前登录人菜单权限", type = OperType.QUERY)
     @Operation(summary = "查询当前登录人菜单权限")
     @ApiOperationSupport(author = "Jing", order = 7)
     @GetMapping("/current/permission")

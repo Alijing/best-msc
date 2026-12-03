@@ -3,12 +3,14 @@ package com.jing.msc.cobweb.controller.sys;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.github.xiaoymin.knife4j.annotations.ApiSupport;
-import com.jing.msc.cobweb.common.PageResult;
 import com.jing.common.core.base.R;
 import com.jing.common.log.aspect.WebLog;
+import com.jing.common.log.oper.annotation.OperLog;
+import com.jing.common.log.oper.annotation.OperType;
+import com.jing.msc.cobweb.common.PageResult;
+import com.jing.msc.cobweb.service.sys.SpiderService;
 import com.jing.msc.cobweb.vo.sys.SpiderInfo;
 import com.jing.msc.cobweb.vo.sys.SpiderQueryParam;
-import com.jing.msc.cobweb.service.sys.SpiderService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
@@ -30,6 +32,7 @@ public class SpiderController {
     private SpiderService service;
 
     @WebLog(description = "分页查询用户信息")
+    @OperLog(module = "用户", title = "分页查询用户信息", type = OperType.QUERY)
     @Operation(summary = "分页查询用户信息")
     @ApiOperationSupport(author = "Jing", order = 1)
     @GetMapping("/list")
@@ -42,6 +45,7 @@ public class SpiderController {
     }
 
     @WebLog(description = "新增用户信息")
+    @OperLog(module = "用户", title = "新增用户信息", type = OperType.INSERT)
     @Operation(summary = "新增用户信息")
     @ApiOperationSupport(author = "Jing", order = 2)
     @PostMapping("/info")
@@ -51,6 +55,7 @@ public class SpiderController {
     }
 
     @WebLog(description = "修改用户信息")
+    @OperLog(module = "用户", title = "修改用户信息", type = OperType.UPDATE)
     @Operation(summary = "修改用户信息")
     @ApiOperationSupport(author = "Jing", order = 3)
     @PutMapping("/info")
@@ -60,6 +65,7 @@ public class SpiderController {
     }
 
     @WebLog(description = "删除用户")
+    @OperLog(module = "用户", title = "删除用户", type = OperType.DELETE)
     @Operation(summary = "删除用户")
     @ApiOperationSupport(author = "Jing", order = 4)
     @DeleteMapping("/info")

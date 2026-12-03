@@ -4,12 +4,14 @@ package com.jing.msc.cobweb.controller.sys;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.github.xiaoymin.knife4j.annotations.ApiSupport;
-import com.jing.msc.cobweb.common.PageResult;
 import com.jing.common.core.base.R;
 import com.jing.common.log.aspect.WebLog;
+import com.jing.common.log.oper.annotation.OperLog;
+import com.jing.common.log.oper.annotation.OperType;
+import com.jing.msc.cobweb.common.PageResult;
 import com.jing.msc.cobweb.entity.sys.Role;
-import com.jing.msc.cobweb.vo.sys.*;
 import com.jing.msc.cobweb.service.sys.RoleService;
+import com.jing.msc.cobweb.vo.sys.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.apache.commons.collections4.CollectionUtils;
@@ -40,6 +42,7 @@ public class RoleController {
     private RoleService service;
 
     @WebLog(description = "查询角色信息")
+    @OperLog(module = "角色", title = "查询角色信息", type = OperType.QUERY)
     @Operation(summary = "查询角色信息")
     @ApiOperationSupport(author = "Jing", order = 1)
     @GetMapping("/info")
@@ -53,6 +56,7 @@ public class RoleController {
     }
 
     @WebLog(description = "通过角色Id查询角色信息")
+    @OperLog(module = "角色", title = "通过角色Id查询角色信息", type = OperType.QUERY)
     @Operation(summary = "通过角色Id查询角色信息")
     @ApiOperationSupport(author = "Jing", order = 1)
     @GetMapping("/info/{id}")
@@ -63,6 +67,7 @@ public class RoleController {
     }
 
     @WebLog(description = "新增角色信息")
+    @OperLog(module = "角色", title = "新增角色信息", type = OperType.INSERT)
     @Operation(summary = "新增角色信息")
     @ApiOperationSupport(author = "Jing", order = 2)
     @PostMapping("/info")
@@ -75,6 +80,7 @@ public class RoleController {
     }
 
     @WebLog(description = "修改角色信息")
+    @OperLog(module = "角色", title = "修改角色信息", type = OperType.UPDATE)
     @Operation(summary = "修改角色信息")
     @ApiOperationSupport(author = "Jing", order = 3)
     @PutMapping("/info")
@@ -87,6 +93,7 @@ public class RoleController {
     }
 
     @WebLog(description = "删除角色信息")
+    @OperLog(module = "角色", title = "删除角色信息", type = OperType.DELETE)
     @Operation(summary = "删除角色信息")
     @ApiOperationSupport(author = "Jing", order = 4)
     @DeleteMapping("/info")
@@ -96,6 +103,7 @@ public class RoleController {
     }
 
     @WebLog(description = "校验角色编码是否唯一")
+    @OperLog(module = "角色", title = "校验角色编码是否唯一", type = OperType.QUERY)
     @Operation(summary = "校验角色编码是否唯一")
     @ApiOperationSupport(author = "Jing", order = 5)
     @GetMapping("/code/valid")
@@ -105,6 +113,7 @@ public class RoleController {
     }
 
     @WebLog(description = "获取角色字典")
+    @OperLog(module = "角色", title = "获取角色字典", type = OperType.QUERY)
     @Operation(summary = "获取角色字典")
     @ApiOperationSupport(author = "Jing", order = 7)
     @GetMapping("/dict")
@@ -114,6 +123,7 @@ public class RoleController {
 
 
     @WebLog(description = "查询角色简单信息")
+    @OperLog(module = "角色", title = "查询角色简单信息", type = OperType.QUERY)
     @Operation(summary = "查询角色简单信息")
     @ApiOperationSupport(author = "Jing", order = 1)
     @GetMapping("/simple/list")
@@ -126,6 +136,7 @@ public class RoleController {
     }
 
     @WebLog(description = "查询角色菜单权限")
+    @OperLog(module = "角色", title = "查询角色菜单权限", type = OperType.QUERY)
     @Operation(summary = "查询角色菜单权限", description = "返回全量菜单树，并用 checked / permissions 回显该角色已授权数据；操作权限字典走 /sys/dict/data/{code}")
     @ApiOperationSupport(author = "Jing", order = 8)
     @GetMapping("/menu/ref/{roleId}")
@@ -135,6 +146,7 @@ public class RoleController {
     }
 
     @WebLog(description = "给角色设置菜单及权限")
+    @OperLog(module = "角色", title = "给角色设置菜单及权限", type = OperType.UPDATE)
     @Operation(summary = "给角色设置菜单及权限", description = "全量覆盖：req 为空则清空；permissions 为数组，如 [\"query\",\"add\"]，空/null 表示仅菜单可见")
     @ApiOperationSupport(author = "Jing", order = 9)
     @PutMapping("/menu/ref/{roleId}")
