@@ -55,6 +55,11 @@ public class Novel implements Serializable {
     @TableLogic
     private Integer logicDel;
 
+    /** 章节数量（非表字段，列表查询时回填） */
+    @Schema(description = "章节数量")
+    @TableField(exist = false)
+    private Long chapterSize;
+
     public Novel(String name, String path) {
         this.name = name;
         this.path = path;

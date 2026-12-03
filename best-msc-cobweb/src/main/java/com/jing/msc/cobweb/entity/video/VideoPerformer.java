@@ -1,5 +1,6 @@
 package com.jing.msc.cobweb.entity.video;
 
+import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -10,6 +11,7 @@ import lombok.Data;
 import jakarta.validation.constraints.NotEmpty;
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
  * <p>
@@ -75,5 +77,16 @@ public class VideoPerformer implements Serializable {
     @TableField("`remark`")
     private String remark;
 
+    @Schema(description = "创建者用户Id")
+    @TableField(value = "`gmt_creator`", fill = FieldFill.INSERT)
+    private Long gmtCreator;
+
+    @Schema(description = "创建时间")
+    @TableField(value = "`gmt_create`", fill = FieldFill.INSERT)
+    private LocalDateTime gmtCreate;
+
+    @Schema(description = "更新时间")
+    @TableField(value = "`gmt_modified`", fill = FieldFill.INSERT_UPDATE)
+    private LocalDateTime gmtModified;
 
 }

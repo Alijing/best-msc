@@ -73,7 +73,31 @@ public class NovelServiceImpl extends ServiceImpl<NovelMapper, Novel> implements
         }
         IPage<Novel> page = new Page<>(novel.getPageIndex(), novel.getPageSize());
         page = page(page, wrapper);
+        // 批量回填当前页小说的章节数量
+        fillChapterSize(page.getRecords());
         return R.ok(PageResult.of(page));
+    }
+
+    /**
+     * 按小说 ID 分组统计章节数并回填到列表
+     */
+    private void fillChapterSize(List<Novel> novels) {
+        if (CollectionUtils.isEmpty(novels)) {
+            return;
+        }
+        List<Long> novelIds = novels.stream().map(Novel::getId).collect(Collectors.toList());
+        QueryWrapper<NovelChapter> chapterWrapper = new QueryWrapper<>();
+        chapterWrapper.select("novel_id", "count(1) as cnt")
+                .in("novel_id", novelIds)
+                .groupBy("novel_id");
+        List<Map<String, Object>> countMaps = chapterService.listMaps(chapterWrapper);
+        Map<Long, Long> sizeMap = countMaps.stream().collect(Collectors.toMap(
+                m -> ((Number) m.get("novel_id")).longValue(),
+                m -> ((Number) m.get("cnt")).longValue(),
+                (a, b) -> a));
+        for (Novel item : novels) {
+            item.setChapterSize(sizeMap.getOrDefault(item.getId(), 0L));
+        }
     }
 
     @Override

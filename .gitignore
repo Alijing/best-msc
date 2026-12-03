@@ -338,3 +338,6 @@ Temporary Items
 
 /best-msc-cobweb/src/test/
 update.sql
+
+maven-settings-central.xml
+mvn21.ps1

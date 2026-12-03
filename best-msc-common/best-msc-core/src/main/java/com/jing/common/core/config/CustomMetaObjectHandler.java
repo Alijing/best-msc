@@ -38,7 +38,7 @@ public class CustomMetaObjectHandler implements MetaObjectHandler {
         // 起始版本 3.3.3(推荐)
         this.strictUpdateFill(metaObject, "reviserId", Long.class, -1L);
         this.strictUpdateFill(metaObject, "revisionTime", LocalDateTime.class, LocalDateTime.now());
-        this.strictInsertFill(metaObject, "gmtModified", LocalDateTime.class, LocalDateTime.now());
+        this.strictUpdateFill(metaObject, "gmtModified", LocalDateTime.class, LocalDateTime.now());
     }
 
 }
