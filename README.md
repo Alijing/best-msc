@@ -36,7 +36,7 @@ best-msc
 | 小说     | 小说与章节管理                                   | `/novel/*`                                         |
 | 网页采集 | 分析目录、启停任务、查状态与正文（南向采集服务） | `/crawl/webpage/*`                                 |
 | 视频信息 | Taste 片单、演员、预览                           | `/video/taste`、`/video/performer`                 |
-| 工作台   | 仪表盘分析                                       | `/analysis`、`/workplace`                          |
+| 工作台   | 仪表盘概览、加班导入、任务                       | `/dashboard/overview`、`/work/*`                    |
 | 实时     | WebSocket                                        | `/ws/cobweb/{account}`                             |
 
 可选南向依赖（`application.yml`）：
