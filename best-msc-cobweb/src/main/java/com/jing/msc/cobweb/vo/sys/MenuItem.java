@@ -73,8 +73,8 @@ public class MenuItem implements Serializable {
     @Schema(description = "排序")
     private Double sort;
 
-    @Schema(description = "['edit','add', 'delete']    设置该路由的权限")
-    private String permission;
+    @Schema(description = "该菜单可配置的按钮权限，如 [\"query\",\"add\",\"modify\",\"delete\"]")
+    private List<String> permission;
 
     @Schema(description = "权限key")
     private String permKey;

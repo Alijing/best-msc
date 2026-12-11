@@ -2,7 +2,55 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.jing.msc.cobweb.mapper.sys.MenuMapper">
 
-    <select id="selectAll" resultType="com.jing.msc.cobweb.vo.sys.MenuNode">
+    <resultMap id="MenuNodeMap" type="com.jing.msc.cobweb.vo.sys.MenuNode">
+        <id column="id" property="id"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="name" property="name"/>
+        <result column="path" property="path"/>
+        <result column="type" property="type"/>
+        <result column="icon" property="icon"/>
+        <result column="perm_key" property="permKey"/>
+        <result column="permission" property="permission"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="status" property="status"/>
+        <result column="sort" property="sort"/>
+    </resultMap>
+
+    <resultMap id="MenuItemMap" type="com.jing.msc.cobweb.vo.sys.MenuItem">
+        <id column="id" property="id"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="type" property="type"/>
+        <result column="name" property="name"/>
+        <result column="path" property="path"/>
+        <result column="redirect" property="redirect"/>
+        <result column="component" property="component"/>
+        <result column="title" property="title"/>
+        <result column="hidden" property="hidden"/>
+        <result column="always_show" property="alwaysShow"/>
+        <result column="icon" property="icon"/>
+        <result column="no_cache" property="noCache"/>
+        <result column="breadcrumb" property="breadcrumb"/>
+        <result column="affix" property="affix"/>
+        <result column="no_tags_view" property="noTagsView"/>
+        <result column="active_menu" property="activeMenu"/>
+        <result column="can_to" property="canTo"/>
+        <result column="permission" property="permission"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="perm_key" property="permKey"/>
+        <result column="status" property="status"/>
+        <result column="sort" property="sort"/>
+    </resultMap>
+
+    <resultMap id="MenuSimpleInfoMap" type="com.jing.msc.cobweb.vo.sys.MenuSimpleInfo">
+        <id column="id" property="id"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="type" property="type"/>
+        <result column="name" property="name"/>
+        <result column="permission" property="permission"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+    </resultMap>
+
+    <select id="selectAll" resultMap="MenuNodeMap">
         SELECT M.`id`,
                M.`parent_id`,
                MN.`name` AS name,
@@ -10,6 +58,7 @@
                M.`type`,
                M.`icon`,
                M.`perm_key`,
+               M.`permission`,
                M.`status`,
                M.`sort`
         FROM sys_menu M
@@ -36,7 +85,7 @@
         </foreach>
     </delete>
 
-    <select id="selectMenuInfo" resultType="com.jing.msc.cobweb.vo.sys.MenuItem">
+    <select id="selectMenuInfo" resultMap="MenuItemMap">
         SELECT M.id,
                M.parent_id,
                M.type,
@@ -94,8 +143,8 @@
         </where>
     </select>
 
-    <select id="selectSimpleInfo" resultType="com.jing.msc.cobweb.vo.sys.MenuSimpleInfo">
-        SELECT M.`id`, M.parent_id, M.`type`, MN.`name` AS name
+    <select id="selectSimpleInfo" resultMap="MenuSimpleInfoMap">
+        SELECT M.`id`, M.parent_id, M.`type`, M.`permission`, MN.`name` AS name
         FROM sys_menu M
                  LEFT JOIN sys_menu_name MN ON M.id = MN.menu_id
         WHERE M.logic_del = 0

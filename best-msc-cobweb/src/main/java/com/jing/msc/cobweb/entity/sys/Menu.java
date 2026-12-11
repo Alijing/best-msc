@@ -1,11 +1,13 @@
 package com.jing.msc.cobweb.entity.sys;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * <p>
@@ -16,7 +18,7 @@ import java.time.LocalDateTime;
  * @since 2024-07-04 16:04:54
  */
 @Data
-@TableName("sys_menu")
+@TableName(value = "sys_menu", autoResultMap = true)
 @Schema(name = "Menu", title = "系统菜单", description = "系统菜单信息表")
 public class Menu implements Serializable {
 
@@ -90,9 +92,10 @@ public class Menu implements Serializable {
     @TableField("can_to")
     private Integer canTo;
 
-    @Schema(description = "['edit','add', 'delete']    设置该路由的权限")
-    @TableField("permission")
-    private String permission;
+    @Schema(description = "该菜单可配置的按钮权限，如 [\"query\",\"add\",\"modify\",\"delete\"]；目录一般为空")
+    @TableField(value = "permission", typeHandler = JacksonTypeHandler.class,
+            insertStrategy = FieldStrategy.ALWAYS, updateStrategy = FieldStrategy.ALWAYS)
+    private List<String> permission;
 
     @Schema(description = "权限key")
     @TableField(value = "perm_key", insertStrategy = FieldStrategy.ALWAYS, updateStrategy = FieldStrategy.ALWAYS)

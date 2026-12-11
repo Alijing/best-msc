@@ -3,6 +3,8 @@ package com.jing.msc.cobweb.vo.sys;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * @author : jing
  * @since : 2024/7/5 13:57
@@ -41,7 +43,7 @@ public class RouteMetaCustom {
     @Schema(description = "设置为true即使hidden为true，也依然可以进行路由跳转(默认 false)")
     private Boolean canTo;
 
-    @Schema(description = "['edit','add', 'delete']    设置该路由的权限")
-    private String permission;
+    @Schema(description = "该路由可配置的按钮权限，如 [\"query\",\"add\",\"modify\",\"delete\"]")
+    private List<String> permission;
 
 }

@@ -27,8 +27,8 @@ public class MenuSimpleInfo {
     @Schema(description = "菜单类型：1目录 2菜单 3按钮(预留)")
     private Integer type;
 
-    @Schema(description = "菜单权限")
-    private String permission;
+    @Schema(description = "该菜单可配置的按钮权限，如 [\"query\",\"add\"]")
+    private List<String> permission;
 
     @Schema(description = "子菜单")
     private List<MenuSimpleInfo> children;

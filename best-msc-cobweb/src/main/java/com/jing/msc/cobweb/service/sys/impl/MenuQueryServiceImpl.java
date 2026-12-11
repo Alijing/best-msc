@@ -6,7 +6,6 @@ import com.jing.common.core.enums.ResultEnum;
 import com.jing.common.core.exception.BizException;
 import com.jing.msc.cobweb.entity.sys.Menu;
 import com.jing.msc.cobweb.entity.sys.MenuName;
-import com.jing.msc.cobweb.enums.sys.Permission;
 import com.jing.msc.cobweb.mapper.sys.MenuMapper;
 import com.jing.msc.cobweb.service.sys.MenuQueryService;
 import com.jing.msc.cobweb.service.sys.support.MenuTreeAssembler;
@@ -134,19 +133,19 @@ public class MenuQueryServiceImpl implements MenuQueryService {
     public List<RoleMenuPerm> currentPermission() {
         if (-1 == UserUtil.getUserId()) {
             QueryWrapper<Menu> wrapper = new QueryWrapper<>();
-            wrapper.select("id");
+            wrapper.select("id", "permission");
             wrapper.eq("status", 1);
             List<Menu> menus = menuMapper.selectList(wrapper);
             if (CollectionUtils.isEmpty(menus)) {
                 return Collections.emptyList();
             }
             List<RoleMenuPerm> roleMenuPerms = new ArrayList<>();
-            List<String> allPerms = new ArrayList<>();
-            for (Permission value : Permission.values()) {
-                allPerms.add(value.getValue());
-            }
             for (Menu menu : menus) {
-                roleMenuPerms.add(new RoleMenuPerm(null, menu.getId(), new ArrayList<>(allPerms)));
+                // 超管按菜单已声明的可配置按钮授权
+                List<String> available = CollectionUtils.isEmpty(menu.getPermission())
+                        ? new ArrayList<>()
+                        : new ArrayList<>(menu.getPermission());
+                roleMenuPerms.add(new RoleMenuPerm(null, menu.getId(), available));
             }
             return roleMenuPerms;
         }

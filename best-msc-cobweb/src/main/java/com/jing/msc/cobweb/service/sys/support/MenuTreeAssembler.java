@@ -122,7 +122,8 @@ public class MenuTreeAssembler {
             }
             remain.remove(it.getId());
             if (Boolean.TRUE.equals(withPermission)) {
-                it.setPermission(findPermission(it.getId(), perms));
+                // withPermission 时 permission 表示角色已授权操作，覆盖菜单定义的可配置清单
+                it.setPermission(findGrantedPermission(it.getId(), perms));
             }
             tar.add(it);
             List<MenuItem> parents = findParent(it.getParentId(), allMenus);
@@ -131,7 +132,7 @@ public class MenuTreeAssembler {
             }
             if (Boolean.TRUE.equals(withPermission)) {
                 for (MenuItem pt : parents) {
-                    pt.setPermission(findPermission(pt.getId(), perms));
+                    pt.setPermission(findGrantedPermission(pt.getId(), perms));
                 }
             }
             tar.addAll(parents);
@@ -179,7 +180,10 @@ public class MenuTreeAssembler {
         return tar;
     }
 
-    public String findPermission(long menuId, List<RoleMenuPerm> roleMenuPerms) {
+    /**
+     * 从角色授权列表取出指定菜单的已授权操作；命中后移除，避免重复匹配
+     */
+    public List<String> findGrantedPermission(long menuId, List<RoleMenuPerm> roleMenuPerms) {
         if (CollectionUtils.isEmpty(roleMenuPerms)) {
             return null;
         }
@@ -192,7 +196,7 @@ public class MenuTreeAssembler {
                 if (CollectionUtils.isEmpty(permission)) {
                     return null;
                 }
-                return String.join(",", permission);
+                return new ArrayList<>(permission);
             }
         }
         return null;

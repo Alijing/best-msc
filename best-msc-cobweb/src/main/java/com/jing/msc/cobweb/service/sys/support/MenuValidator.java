@@ -5,13 +5,18 @@ import com.jing.common.core.enums.ResultEnum;
 import com.jing.common.core.exception.BizException;
 import com.jing.msc.cobweb.entity.sys.Menu;
 import com.jing.msc.cobweb.enums.sys.MenuTypeEnum;
+import com.jing.msc.cobweb.enums.sys.Permission;
 import com.jing.msc.cobweb.mapper.sys.MenuMapper;
 import com.jing.msc.cobweb.vo.sys.MenuUpdate;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * 菜单新增/编辑校验与字段规范化
@@ -59,6 +64,9 @@ public class MenuValidator {
             throw new BizException(ResultEnum.PARAM_ERROR.getCode(), "菜单类型必须填写权限Key");
         }
 
+        // 规范化并校验按钮权限；目录不允许配置
+        menu.setPermission(normalizePermissionValues(menu.getPermission(), MenuTypeEnum.isDirectory(type)));
+
         if (pathExists(menu.getPath(), isUpdate ? menu.getId() : null)) {
             throw new BizException(ResultEnum.PARAM_ERROR.getCode(), "路径已存在");
         }
@@ -101,6 +109,28 @@ public class MenuValidator {
         if (StringUtils.isBlank(menu.getPermKey())) {
             entity.setPermKey("");
         }
+        // 与校验结果对齐，保证落库为合法数组
+        entity.setPermission(menu.getPermission() == null ? new ArrayList<>() : menu.getPermission());
+    }
+
+    /**
+     * 规范化菜单可配置按钮权限；非法值丢弃，目录强制为空
+     */
+    public List<String> normalizePermissionValues(List<String> raw, boolean directory) {
+        if (directory || CollectionUtils.isEmpty(raw)) {
+            return new ArrayList<>();
+        }
+        Set<String> values = new LinkedHashSet<>();
+        for (String token : raw) {
+            if (StringUtils.isBlank(token)) {
+                continue;
+            }
+            Permission parsed = Permission.getByValue(token.trim());
+            if (parsed != null) {
+                values.add(parsed.getValue());
+            }
+        }
+        return new ArrayList<>(values);
     }
 
     public boolean pathExists(String path, Long excludeId) {

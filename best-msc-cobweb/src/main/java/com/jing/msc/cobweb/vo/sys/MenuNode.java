@@ -37,6 +37,9 @@ public class MenuNode {
     @Schema(description = "权限key")
     private String permKey;
 
+    @Schema(description = "该菜单可配置的按钮权限，如 [\"query\",\"add\"]")
+    private List<String> permission;
+
     @Schema(description = "状态：1启用 0禁用")
     private Integer status;
 

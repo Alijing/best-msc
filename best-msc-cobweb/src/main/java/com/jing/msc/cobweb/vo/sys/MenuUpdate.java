@@ -44,6 +44,9 @@ public class MenuUpdate {
     @Schema(description = "权限key；菜单建议必填，目录可选")
     private String permKey;
 
+    @Schema(description = "该菜单可配置的按钮权限，如 [\"query\",\"add\",\"modify\",\"delete\"]；目录传空")
+    private List<String> permission;
+
     @Schema(description = "状态：1启用 0禁用")
     private Integer status = 1;
 
