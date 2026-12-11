@@ -5,10 +5,14 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.jing.msc.cobweb.entity.sys.Menu;
 import com.jing.msc.cobweb.entity.sys.Role;
 import com.jing.msc.cobweb.entity.sys.RoleMenuPermission;
+import com.jing.msc.cobweb.enums.sys.MenuTypeEnum;
 import com.jing.msc.cobweb.enums.sys.Permission;
 import com.jing.msc.cobweb.enums.sys.RoleStatusEnum;
+import com.jing.msc.cobweb.mapper.sys.MenuMapper;
 import com.jing.msc.cobweb.mapper.sys.RoleMapper;
 import com.jing.msc.cobweb.service.sys.MenuQueryService;
 import com.jing.msc.cobweb.service.sys.RoleService;
@@ -43,6 +47,9 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
 
     @Resource(name = "menuQueryService")
     private MenuQueryService menuQueryService;
+
+    @Resource
+    private MenuMapper menuMapper;
 
     @Override
     public IPage<Role> roleList(Role role, Long current, Long size) {
@@ -108,6 +115,15 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
             return;
         }
 
+        // 加载菜单可配置权限，角色授权只能是其子集
+        Map<Long, List<String>> availableByMenu = loadAvailablePermissions(
+                permission.stream()
+                        .filter(Objects::nonNull)
+                        .map(RoleMenuPerm::getMenuId)
+                        .filter(Objects::nonNull)
+                        .distinct()
+                        .collect(Collectors.toList()));
+
         List<RoleMenuPermission> rmps = new ArrayList<>();
         for (RoleMenuPerm perm : permission) {
             if (Objects.isNull(perm) || Objects.isNull(perm.getMenuId())) {
@@ -117,7 +133,8 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
             rmp.setId(IdWorker.getId());
             rmp.setRoleId(id);
             rmp.setMenuId(perm.getMenuId());
-            rmp.setPermission(normalizePermissionValues(perm.getPermission()));
+            rmp.setPermission(normalizePermissionValues(
+                    perm.getPermission(), availableByMenu.get(perm.getMenuId())));
             rmps.add(rmp);
         }
 
@@ -127,21 +144,50 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
     }
 
     /**
-     * 校验并规范化权限值，非法值丢弃；空则仅菜单可见
+     * 批量读取菜单可配置按钮权限
      */
-    private List<String> normalizePermissionValues(List<String> raw) {
+    private Map<Long, List<String>> loadAvailablePermissions(List<Long> menuIds) {
+        if (CollectionUtils.isEmpty(menuIds)) {
+            return Collections.emptyMap();
+        }
+        List<Menu> menus = menuMapper.selectList(Wrappers.<Menu>lambdaQuery()
+                .select(Menu::getId, Menu::getPermission)
+                .in(Menu::getId, menuIds));
+        if (CollectionUtils.isEmpty(menus)) {
+            return Collections.emptyMap();
+        }
+        Map<Long, List<String>> map = new HashMap<>();
+        for (Menu menu : menus) {
+            map.put(menu.getId(),
+                    CollectionUtils.isEmpty(menu.getPermission())
+                            ? Collections.emptyList()
+                            : menu.getPermission());
+        }
+        return map;
+    }
+
+    /**
+     * 校验并规范化权限值：合法枚举 ∩ 菜单可配置清单；空则仅菜单可见
+     */
+    private List<String> normalizePermissionValues(List<String> raw, List<String> available) {
         if (CollectionUtils.isEmpty(raw)) {
             return null;
         }
+        Set<String> allow = available == null ? Collections.emptySet() : new HashSet<>(available);
         List<String> values = new ArrayList<>();
         for (String token : raw) {
             if (StringUtils.isBlank(token)) {
                 continue;
             }
             Permission parsed = Permission.getByValue(token.trim());
-            if (Objects.nonNull(parsed)) {
-                values.add(parsed.getValue());
+            if (Objects.isNull(parsed)) {
+                continue;
             }
+            // 菜单未声明可用操作时，不授予任何按钮权限
+            if (!allow.contains(parsed.getValue())) {
+                continue;
+            }
+            values.add(parsed.getValue());
         }
         return values.isEmpty() ? null : values;
     }
@@ -226,7 +272,11 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
             boolean checked = assigned.containsKey(menu.getId());
             node.setChecked(checked);
             // 目录仅菜单可见，操作权限落在叶子菜单上
-            boolean directory = Objects.equals(menu.getType(), 1);
+            boolean directory = MenuTypeEnum.isDirectory(menu.getType());
+            List<String> available = directory || CollectionUtils.isEmpty(menu.getPermission())
+                    ? new ArrayList<>()
+                    : new ArrayList<>(menu.getPermission());
+            node.setAvailablePermissions(available);
             node.setPermissions(
                     checked && !directory
                             ? new ArrayList<>(assigned.get(menu.getId()))

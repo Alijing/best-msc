@@ -34,6 +34,9 @@ public class RoleMenuTreeNode implements Serializable {
     @Schema(description = "是否已授权该菜单")
     private Boolean checked;
 
+    @Schema(description = "该菜单可勾选的操作权限（来自菜单配置）")
+    private List<String> availablePermissions = new ArrayList<>();
+
     @Schema(description = "已选操作权限，如 [\"query\",\"add\"]；仅可见时为空数组")
     private List<String> permissions = new ArrayList<>();
 

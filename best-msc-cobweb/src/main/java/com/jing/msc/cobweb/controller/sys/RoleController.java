@@ -137,7 +137,7 @@ public class RoleController {
 
     @WebLog(description = "查询角色菜单权限")
     @OperLog(module = "角色", title = "查询角色菜单权限", type = OperType.QUERY)
-    @Operation(summary = "查询角色菜单权限", description = "返回全量菜单树，并用 checked / permissions 回显该角色已授权数据；操作权限字典走 /sys/dict/data/{code}")
+    @Operation(summary = "查询角色菜单权限", description = "返回全量菜单树：checked / permissions 回显已授权；availablePermissions 为该菜单可勾选操作（来自菜单配置）")
     @ApiOperationSupport(author = "Jing", order = 8)
     @GetMapping("/menu/ref/{roleId}")
     public R<List<RoleMenuTreeNode>> menuRoleRef(@PathVariable("roleId") Long roleId) {
