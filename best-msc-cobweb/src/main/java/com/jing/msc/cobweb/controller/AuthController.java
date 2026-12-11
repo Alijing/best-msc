@@ -100,15 +100,8 @@ public class AuthController {
         LoginUser current = UserContext.requireLogin();
         log.info("[AUTH-CTRL] ▶ 刷新入口 userId={}, username={}",
                 current.getUserId(), current.getUsername());
-        // 暂时返回当前用户信息
-        LoginResponse vo = new LoginResponse();
-        vo.setUserId(current.getUserId());
-        vo.setUsername(current.getUsername());
-        vo.setNickname(current.getNickname());
-        vo.setAvatar(current.getAvatar());
-        vo.setRoles(current.getRoles());
-        vo.setPerms(current.getPerms());
-        vo.setMenus(authService.loadMenuTree(current));
+        // 从 DB 重建 roles / perms / menus，保证按钮权限变更后可即时生效
+        LoginResponse vo = authService.refreshLoginState(current.getUserId());
         log.info("[AUTH-CTRL] ✔ 刷新返回 userId={}, roles={}, perms={}个",
                 vo.getUserId(),
                 vo.getRoles() == null ? 0 : vo.getRoles().size(),

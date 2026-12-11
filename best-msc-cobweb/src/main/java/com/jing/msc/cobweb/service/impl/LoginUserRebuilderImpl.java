@@ -3,16 +3,21 @@ package com.jing.msc.cobweb.service.impl;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.jing.msc.cobweb.entity.sys.Role;
 import com.jing.msc.cobweb.entity.sys.Spider;
+import com.jing.msc.cobweb.enums.sys.Permission;
 import com.jing.msc.cobweb.mapper.sys.SpiderMapper;
 import com.jing.msc.cobweb.service.LoginUserRebuilder;
 import com.jing.msc.cobweb.vo.LoginUser;
+import com.jing.msc.cobweb.vo.sys.UserPermRow;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 /**
@@ -22,6 +27,9 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class LoginUserRebuilderImpl implements LoginUserRebuilder {
+
+    /** 超管用户 Id，拥有全部菜单已声明的按钮权限 */
+    private static final long SUPER_ADMIN_ID = -1L;
 
     private final SpiderMapper spiderMapper;
 
@@ -90,14 +98,49 @@ public class LoginUserRebuilderImpl implements LoginUserRebuilder {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * 加载扁平权限码：菜单 {@code permKey} + 按钮 {@code permKey:action}
+     */
     private List<String> loadPermsByUserId(Long userId) {
         if (userId == null) {
             return new ArrayList<>();
         }
-        List<String> perms = spiderMapper.selectPermsByUserId(userId);
-        if (perms == null) {
+        List<UserPermRow> rows = Objects.equals(userId, SUPER_ADMIN_ID)
+                ? spiderMapper.selectAllMenuPermRows()
+                : spiderMapper.selectPermRowsByUserId(userId);
+        return expandPermCodes(rows);
+    }
+
+    /**
+     * 将权限行展开为去重排序的权限码列表
+     */
+    private List<String> expandPermCodes(List<UserPermRow> rows) {
+        if (CollectionUtils.isEmpty(rows)) {
             return new ArrayList<>();
         }
-        return perms.stream().distinct().sorted().collect(Collectors.toList());
+        TreeSet<String> codes = new TreeSet<>();
+        for (UserPermRow row : rows) {
+            if (row == null || StringUtils.isBlank(row.getPermKey())) {
+                continue;
+            }
+            String permKey = row.getPermKey().trim();
+            // 菜单可见权限
+            codes.add(permKey);
+            if (CollectionUtils.isEmpty(row.getPermission())) {
+                continue;
+            }
+            for (String action : row.getPermission()) {
+                if (StringUtils.isBlank(action)) {
+                    continue;
+                }
+                Permission parsed = Permission.getByValue(action.trim());
+                if (parsed == null) {
+                    continue;
+                }
+                // 按钮权限：permKey:action，如 sys:user:add
+                codes.add(permKey + ":" + parsed.getValue());
+            }
+        }
+        return new ArrayList<>(codes);
     }
 }

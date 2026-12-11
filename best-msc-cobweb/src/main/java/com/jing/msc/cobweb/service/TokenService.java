@@ -380,6 +380,21 @@ public class TokenService {
     }
 
     /**
+     * 从 DB 重建登录态并回写 Redis（刷新 roles / perms 等）
+     */
+    public LoginUser refreshAuthFromDb(Long userId) {
+        if (userId == null) {
+            throw new BizException(R.CODE_UNAUTHORIZED, "登录已失效，请重新登录");
+        }
+        LoginUser rebuilt = loginUserRebuilder.rebuildLoginUser(userId);
+        if (rebuilt == null) {
+            throw new BizException(R.CODE_UNAUTHORIZED, "登录已失效，请重新登录");
+        }
+        cacheAuth(rebuilt);
+        return rebuilt;
+    }
+
+    /**
      * 生成 token 字符串："tk_" + 32 位 UUID（去横线）
      */
     private String generateToken() {

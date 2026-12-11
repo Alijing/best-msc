@@ -10,6 +10,7 @@ import com.jing.msc.cobweb.vo.sys.DepartmentNode;
 import com.jing.msc.cobweb.vo.sys.MenuNode;
 import com.jing.msc.cobweb.vo.sys.SpiderInfo;
 import com.jing.msc.cobweb.vo.sys.SpiderQueryParam;
+import com.jing.msc.cobweb.vo.sys.UserPermRow;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -25,12 +26,17 @@ public interface SpiderMapper extends BaseMapper<Spider> {
 
 
     /**
-     * 通过 用户Id 查询权限信息
+     * 通过用户Id查询权限行（菜单 permKey + 已授权按钮数组）
      *
      * @param spiderId 用户id
-     * @return {@link List}<{@link String}>
+     * @return 权限行；多角色同一菜单可能多行，调用方去重展开
      */
-    List<String> selectPermsByUserId(@Param("spiderId") Long spiderId);
+    List<UserPermRow> selectPermRowsByUserId(@Param("spiderId") Long spiderId);
+
+    /**
+     * 查询全部启用菜单的权限配置（超管展开用）
+     */
+    List<UserPermRow> selectAllMenuPermRows();
 
     /**
      * 通过 用户Id 查询当前拥有的角色信息

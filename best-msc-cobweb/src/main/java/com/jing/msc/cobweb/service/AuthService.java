@@ -176,6 +176,19 @@ public class AuthService {
     }
 
     /**
+     * 刷新当前登录态：从 DB 重载 roles / perms / menus，并回写 Redis；token 不变
+     */
+    public LoginResponse refreshLoginState(Long userId) {
+        LoginUser rebuilt = tokenService.refreshAuthFromDb(userId);
+        LoginResponse vo = buildLoginVO(rebuilt, null);
+        log.info("[AUTH-REFRESH] ✔ 刷新登录态 userId={}, roles={}, perms={}个",
+                userId,
+                rebuilt.getRoles() == null ? 0 : rebuilt.getRoles().size(),
+                rebuilt.getPerms() == null ? 0 : rebuilt.getPerms().size());
+        return vo;
+    }
+
+    /**
      * 装配 LoginResponse
      */
     private LoginResponse buildLoginVO(LoginUser loginUser, String token) {

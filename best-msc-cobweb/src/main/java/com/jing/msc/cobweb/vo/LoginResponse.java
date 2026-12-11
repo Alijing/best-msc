@@ -38,7 +38,7 @@ public class LoginResponse implements Serializable {
     @Schema(description = "角色编码集合", example = "[\"admin\"]")
     private List<String> roles;
 
-    @Schema(description = "权限标识集合（去重）", example = "[\"sys:user:add\"]")
+    @Schema(description = "权限标识集合（去重）：含菜单 permKey 与按钮 permKey:action，如 [\"sys:user\",\"sys:user:add\"]")
     private List<String> perms;
 
     @Schema(description = "菜单树")
