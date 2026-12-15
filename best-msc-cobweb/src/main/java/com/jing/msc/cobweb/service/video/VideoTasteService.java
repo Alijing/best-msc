@@ -72,4 +72,12 @@ public interface VideoTasteService extends IService<VideoTaste> {
      */
     List<String> preview(Long id);
 
+    /**
+     * 修改 Taste 视频状态（按当前状态推进到下一状态）
+     *
+     * @param id id
+     * @return 是否成功
+     */
+    boolean updateStatus(Long id);
+
 }

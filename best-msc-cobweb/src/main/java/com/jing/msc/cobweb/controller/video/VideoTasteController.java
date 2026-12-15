@@ -113,4 +113,13 @@ public class VideoTasteController {
         return R.ok(tasteService.preview(id));
     }
 
+    @WebLog(description = "修改 Taste 视频状态")
+    @OperLog(module = "视频", title = "修改 Taste 视频状态", type = OperType.UPDATE)
+    @Operation(summary = "修改 Taste 视频状态")
+    @ApiOperationSupport(author = "Jing", order = 8)
+    @PutMapping("/status/{id}")
+    public R<Boolean> updateStatus(@PathVariable(value = "id") Long id) {
+        return R.ok(tasteService.updateStatus(id));
+    }
+
 }

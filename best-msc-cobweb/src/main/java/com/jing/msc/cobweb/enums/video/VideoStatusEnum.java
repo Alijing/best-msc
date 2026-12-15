@@ -31,8 +31,17 @@ public enum VideoStatusEnum implements IEnum<Integer> {
         return this.getDesc();
     }
 
-
-
-
+    /**
+     * 推进到下一状态：未下载 -> 已下载 -> 已观看（已观看保持不变）
+     */
+    public VideoStatusEnum next() {
+        if (this == NOT_DOWNLOADED) {
+            return DOWNLOADED;
+        }
+        if (this == DOWNLOADED) {
+            return VIEWED;
+        }
+        return VIEWED;
+    }
 
 }

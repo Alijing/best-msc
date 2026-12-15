@@ -11,6 +11,7 @@ import com.jing.common.core.util.StringUtils;
 import com.jing.msc.cobweb.dto.video.WhatsLinkRet;
 import com.jing.msc.cobweb.entity.video.TastePerformerRef;
 import com.jing.msc.cobweb.entity.video.VideoTaste;
+import com.jing.msc.cobweb.enums.video.VideoStatusEnum;
 import com.jing.msc.cobweb.vo.video.VideoTasteQueryRet;
 import com.jing.msc.cobweb.vo.video.VideoTasteUpdate;
 import com.jing.msc.cobweb.mapper.video.VideoTasteMapper;
@@ -158,6 +159,18 @@ public class VideoTasteServiceImpl extends ServiceImpl<VideoTasteMapper, VideoTa
         }
 
         return Collections.emptyList();
+    }
+
+    @Override
+    public boolean updateStatus(Long id) {
+        Assert.notNull(id, "ID不能为空");
+        VideoTaste video = getById(id);
+        if (Objects.isNull(video)) {
+            throw new BizException(ResultEnum.DATA_NOT_EXIST);
+        }
+        VideoStatusEnum current = Objects.isNull(video.getStatus()) ? VideoStatusEnum.NOT_DOWNLOADED : video.getStatus();
+        video.setStatus(current.next());
+        return updateById(video);
     }
 
 }
